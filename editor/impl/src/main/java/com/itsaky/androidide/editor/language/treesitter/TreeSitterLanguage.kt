@@ -32,6 +32,7 @@ import io.github.rosemoe.sora.editor.ts.TsTheme
 import io.github.rosemoe.sora.lang.Language.INTERRUPTION_LEVEL_STRONG
 import io.github.rosemoe.sora.lang.analysis.AnalyzeManager
 import io.github.rosemoe.sora.text.ContentReference
+import io.github.rosemoe.sora.text.TextUtils
 import io.github.rosemoe.sora.widget.SymbolPairMatch
 import org.slf4j.LoggerFactory
 
@@ -108,10 +109,15 @@ abstract class TreeSitterLanguage(
   override fun getIndentAdvance(
     content: ContentReference,
     line: Int,
-    column: Int,
-    spaceCountOnLine: Int,
-    tabCountOnLine: Int
+    column: Int
   ): Int {
+    val lineText = content.getLine(line)
+    val leadingWhitespace = TextUtils.countLeadingSpacesAndTabs(
+      lineText.subSequence(0, minOf(column, lineText.length))
+    )
+    val spaceCountOnLine = IntPair.getFirst(leadingWhitespace)
+    val tabCountOnLine = IntPair.getSecond(leadingWhitespace)
+
     return try {
       if (line == content.reference.lineCount - 1) {
         // line + 1 does not exist
