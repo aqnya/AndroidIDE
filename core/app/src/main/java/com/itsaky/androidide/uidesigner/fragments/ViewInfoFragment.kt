@@ -30,8 +30,8 @@ import com.itsaky.androidide.inflater.internal.ViewImpl
 import com.itsaky.androidide.inflater.utils.newAttribute
 import com.itsaky.androidide.R
 import com.itsaky.androidide.uidesigner.adapters.ViewAttrListAdapter
-import com.itsaky.androidide.uidesigner.databinding.LayoutViewInfoBinding
-import com.itsaky.androidide.uidesigner.databinding.LayoutViewInfoHeaderBinding
+import com.itsaky.androidide.databinding.LayoutViewInfoBinding
+import com.itsaky.androidide.databinding.LayoutViewInfoHeaderBinding
 import com.itsaky.androidide.uidesigner.models.UiAttribute
 import com.itsaky.androidide.uidesigner.viewmodel.WorkspaceViewModel
 

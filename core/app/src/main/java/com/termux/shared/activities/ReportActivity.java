@@ -17,7 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.itsaky.androidide.app.BaseIDEActivity;
 import com.termux.shared.R;
 import com.termux.shared.data.DataUtils;
-import com.termux.shared.databinding.ActivityReportBinding;
+import com.itsaky.androidide.databinding.ActivityReportBinding;
 import com.termux.shared.errors.Error;
 import com.termux.shared.file.FileUtils;
 import com.termux.shared.file.filesystem.FileType;

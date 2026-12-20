@@ -18,7 +18,7 @@
 package com.itsaky.androidide.editor.ui
 
 import android.view.LayoutInflater
-import com.itsaky.androidide.editor.databinding.LayoutEditorFindReplaceBinding
+import com.itsaky.androidide.databinding.LayoutEditorFindReplaceBinding
 import com.itsaky.androidide.R
 import com.itsaky.androidide.utils.DialogUtils
 import org.slf4j.LoggerFactory

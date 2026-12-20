@@ -36,7 +36,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import com.google.android.material.slider.Slider;
 import com.itsaky.androidide.R;
-import com.itsaky.androidide.common.databinding.LayoutColorPickerBinding;
+import com.itsaky.androidide.databinding.LayoutColorPickerBinding;
 
 /**
  * A color picker view.

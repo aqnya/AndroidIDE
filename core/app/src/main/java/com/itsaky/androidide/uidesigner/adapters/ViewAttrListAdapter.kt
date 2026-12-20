@@ -26,7 +26,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.itsaky.androidide.inflater.IView.SingleAttributeChangeListener
 import com.itsaky.androidide.R
 import com.itsaky.androidide.uidesigner.adapters.ViewAttrListAdapter.VH
-import com.itsaky.androidide.uidesigner.databinding.LayoutViewattrItemBinding
+import com.itsaky.androidide.databinding.LayoutViewattrItemBinding
 import com.itsaky.androidide.uidesigner.models.UiAttribute
 import com.itsaky.androidide.uidesigner.viewmodel.WorkspaceViewModel
 import com.itsaky.androidide.utils.DialogUtils

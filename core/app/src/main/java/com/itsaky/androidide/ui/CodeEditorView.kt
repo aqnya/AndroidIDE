@@ -28,7 +28,7 @@ import com.blankj.utilcode.util.SizeUtils
 import com.itsaky.androidide.activities.editor.BaseEditorActivity
 import com.itsaky.androidide.app.BaseApplication
 import com.itsaky.androidide.editor.api.IEditor
-import com.itsaky.androidide.editor.databinding.LayoutCodeEditorBinding
+import com.itsaky.androidide.databinding.LayoutCodeEditorBinding
 import com.itsaky.androidide.editor.ui.EditorSearchLayout
 import com.itsaky.androidide.editor.ui.IDEEditor
 import com.itsaky.androidide.editor.ui.IDEEditor.Companion.createInputTypeFlags

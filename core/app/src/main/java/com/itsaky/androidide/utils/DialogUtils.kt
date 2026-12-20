@@ -21,7 +21,7 @@ import android.content.DialogInterface.OnClickListener
 import android.view.LayoutInflater
 import android.view.View
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.itsaky.androidide.common.databinding.LayoutDialogProgressBinding
+import com.itsaky.androidide.databinding.LayoutDialogProgressBinding
 import com.itsaky.androidide.R.string
 import com.itsaky.androidide.R.style
 import org.jetbrains.annotations.Contract

@@ -32,7 +32,7 @@ import com.itsaky.androidide.inflater.utils.endParse
 import com.itsaky.androidide.inflater.utils.startParse
 import com.itsaky.androidide.R
 import com.itsaky.androidide.uidesigner.UIDesignerActivity
-import com.itsaky.androidide.uidesigner.databinding.FragmentDesignerWorkspaceBinding
+import com.itsaky.androidide.databinding.FragmentDesignerWorkspaceBinding
 import com.itsaky.androidide.uidesigner.drag.WidgetDragListener
 import com.itsaky.androidide.uidesigner.drag.WidgetTouchListener
 import com.itsaky.androidide.uidesigner.drawable.UiViewLayeredForeground

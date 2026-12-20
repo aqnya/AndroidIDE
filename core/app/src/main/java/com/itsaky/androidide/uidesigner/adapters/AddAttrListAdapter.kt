@@ -22,7 +22,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.itsaky.androidide.uidesigner.adapters.AddAttrListAdapter.VH
-import com.itsaky.androidide.uidesigner.databinding.LayoutAddAttrItemBinding
+import com.itsaky.androidide.databinding.LayoutAddAttrItemBinding
 
 /**
  * Adapter to show the list of attributes that can be added to the selected view in the UI designer.

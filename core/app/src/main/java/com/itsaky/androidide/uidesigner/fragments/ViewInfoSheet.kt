@@ -30,7 +30,7 @@ import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.itsaky.androidide.R
-import com.itsaky.androidide.uidesigner.databinding.LayoutViewInfoSheetBinding
+import com.itsaky.androidide.databinding.LayoutViewInfoSheetBinding
 import com.itsaky.androidide.uidesigner.viewmodel.WorkspaceViewModel
 
 /** @author Akash Yadav */

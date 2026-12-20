@@ -25,7 +25,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import com.itsaky.androidide.R
-import com.itsaky.androidide.editor.databinding.LayoutCompletionItemBinding
+import com.itsaky.androidide.databinding.LayoutCompletionItemBinding
 import com.itsaky.androidide.lookup.Lookup
 import com.itsaky.androidide.lsp.java.utils.JavaType
 import com.itsaky.androidide.lsp.models.ClassCompletionData
