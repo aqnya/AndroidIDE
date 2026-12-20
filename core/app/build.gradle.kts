@@ -178,7 +178,10 @@ dependencies {
   implementation(projects.annotation) {
     exclude(group = "com.squareup", module = "javapoet")
   }
-  implementation(projects.tooling)
+  implementation(projects.tooling) {
+    exclude(group = "xerces", module = "xercesImpl")
+    exclude(group = "xml-apis", module = "xml-apis")
+  }
 
   // AndroidIDE tree-sitter
   implementation(libs.androidide.ts)
