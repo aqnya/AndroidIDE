@@ -44,6 +44,12 @@ description = "AndroidIDE tooling, Gradle plugin and shared JVM runtime library"
 
 val androidStubsConfiguration = configurations.create("androidStubs")
 
+// The Gradle plugin dev plugin exposes gradleApi() through the api configuration.
+// Do not leak Gradle's embedded slf4j (and other Gradle API classes) to consumers.
+configurations.named("api") {
+  dependencies.removeIf { it is org.gradle.api.artifacts.FileCollectionDependency }
+}
+
 val buildInfoGenDir: Provider<Directory> = project.layout.buildDirectory.dir("generated/buildInfo")
   .also { it.get().asFile.createDirectory() }
 
@@ -205,9 +211,11 @@ dependencies {
   annotationProcessor("net.ltgt.gradle.incap:incap-processor:1.0.0")
   runtimeOnly(libs.tooling.slf4j)
 
+  compileOnly(gradleApi())
   add("androidBuildTool", "com.android.tools.build:gradle:${AGP_VERSION_MINIMUM}")
   add("androidStubs", files(rootProject.file("build/android-stubs/android.jar")))
 
+  testImplementation(gradleApi())
   testImplementation(gradleTestKit())
   testImplementation(libs.tests.junit.jupiter)
   testImplementation(libs.tests.google.truth)
