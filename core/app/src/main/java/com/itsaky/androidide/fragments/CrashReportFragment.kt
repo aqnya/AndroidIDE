@@ -26,7 +26,7 @@ import androidx.fragment.app.Fragment
 import com.blankj.utilcode.util.ClipboardUtils
 import com.itsaky.androidide.buildinfo.BuildInfo
 import com.itsaky.androidide.databinding.LayoutCrashReportBinding
-import com.itsaky.androidide.resources.R
+import com.itsaky.androidide.R
 import com.itsaky.androidide.utils.BuildInfoUtils
 
 class CrashReportFragment : Fragment() {

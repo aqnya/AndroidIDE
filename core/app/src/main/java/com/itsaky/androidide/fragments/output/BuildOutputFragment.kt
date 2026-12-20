@@ -20,7 +20,6 @@ import android.os.Bundle
 import android.view.View
 import com.blankj.utilcode.util.ThreadUtils
 import com.itsaky.androidide.R
-
 class BuildOutputFragment : NonEditableEditorFragment() {
   private val unsavedLines: MutableList<String?> = ArrayList()
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

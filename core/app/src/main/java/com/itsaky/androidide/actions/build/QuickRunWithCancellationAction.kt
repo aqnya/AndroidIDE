@@ -32,7 +32,7 @@ import com.itsaky.androidide.lookup.Lookup
 import com.itsaky.androidide.models.ApkMetadata
 import com.itsaky.androidide.projects.android.AndroidModule
 import com.itsaky.androidide.projects.builder.BuildService
-import com.itsaky.androidide.resources.R
+import com.itsaky.androidide.R
 import com.itsaky.androidide.tooling.api.messages.result.TaskExecutionResult
 import com.itsaky.androidide.tooling.api.models.BasicAndroidVariantMetadata
 import com.itsaky.androidide.utils.ApkInstaller
@@ -179,7 +179,7 @@ class QuickRunWithCancellationAction(context: Context, override val order: Int) 
     log.info("Sending build cancellation request...")
     val builder = Lookup.getDefault().lookup(BuildService.KEY_BUILD_SERVICE)
     if (builder?.isToolingServerStarted() != true) {
-      flashError(com.itsaky.androidide.projects.R.string.msg_tooling_server_unavailable)
+      flashError(com.itsaky.androidide.R.string.msg_tooling_server_unavailable)
       return false
     }
 

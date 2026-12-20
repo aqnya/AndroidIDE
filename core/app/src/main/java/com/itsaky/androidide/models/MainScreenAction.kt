@@ -20,7 +20,7 @@ package com.itsaky.androidide.models
 import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import com.itsaky.androidide.resources.R
+import com.itsaky.androidide.R
 import java.util.Collections
 
 /**

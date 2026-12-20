@@ -41,7 +41,7 @@ import com.github.appintro.SlidePolicy
 import com.itsaky.androidide.R
 import com.itsaky.androidide.databinding.LayoutOnboardngSetupConfigBinding
 import com.itsaky.androidide.models.IdeSetupArgument
-import com.itsaky.androidide.resources.R.string
+import com.itsaky.androidide.R.string
 import com.itsaky.androidide.tasks.runOnUiThread
 import com.itsaky.androidide.utils.ConnectionInfo
 import com.itsaky.androidide.utils.Environment

@@ -46,7 +46,7 @@ import com.itsaky.androidide.models.Checkable
 import com.itsaky.androidide.projects.IProjectManager
 import com.itsaky.androidide.projects.GradleProject
 import com.itsaky.androidide.projects.builder.BuildService
-import com.itsaky.androidide.resources.R
+import com.itsaky.androidide.R
 import com.itsaky.androidide.tasks.executeAsync
 import com.itsaky.androidide.tooling.api.models.GradleTask
 import com.itsaky.androidide.utils.SingleTextWatcher

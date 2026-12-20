@@ -27,7 +27,7 @@ import com.itsaky.androidide.databinding.LayoutDiagnosticItemBinding;
 import com.itsaky.androidide.interfaces.DiagnosticClickListener;
 import com.itsaky.androidide.lsp.models.DiagnosticItem;
 import com.itsaky.androidide.lsp.models.DiagnosticSeverity;
-import com.itsaky.androidide.resources.R;
+import com.itsaky.androidide.R;
 import java.io.File;
 import java.util.List;
 import java.util.Objects;

@@ -21,8 +21,8 @@ import android.content.Context
 import androidx.core.content.ContextCompat
 import com.itsaky.androidide.actions.ActionData
 import com.itsaky.androidide.actions.BaseBuildAction
-import com.itsaky.androidide.resources.R
-import com.itsaky.androidide.resources.R.string
+import com.itsaky.androidide.R
+import com.itsaky.androidide.R.string
 
 /**
  * Triggers a project sync request.

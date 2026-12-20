@@ -23,7 +23,7 @@ import androidx.fragment.app.Fragment
 import com.itsaky.androidide.actions.ActionData
 import com.itsaky.androidide.actions.requireContext
 import com.itsaky.androidide.activities.editor.BaseEditorActivity
-import com.itsaky.androidide.resources.R
+import com.itsaky.androidide.R
 import kotlin.reflect.KClass
 
 /**

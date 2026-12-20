@@ -23,8 +23,8 @@ import androidx.core.content.ContextCompat
 import androidx.preference.Preference
 import com.itsaky.androidide.R
 import com.itsaky.androidide.preferences.internal.GeneralPreferences
-import com.itsaky.androidide.resources.R.drawable
-import com.itsaky.androidide.resources.R.string
+import com.itsaky.androidide.R.drawable
+import com.itsaky.androidide.R.string
 import com.itsaky.androidide.resources.localization.LocaleProvider
 import com.itsaky.androidide.ui.themes.IDETheme
 import com.itsaky.androidide.ui.themes.IThemeManager

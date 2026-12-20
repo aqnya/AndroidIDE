@@ -19,7 +19,7 @@ package com.itsaky.androidide.models
 
 import androidx.annotation.DrawableRes
 import com.blankj.utilcode.util.ImageUtils
-import com.itsaky.androidide.resources.R
+import com.itsaky.androidide.R
 import java.io.File
 
 /**

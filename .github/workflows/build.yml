@@ -114,7 +114,7 @@ jobs:
           distribution: ${{ env.BUILD_JAVA_DIST }}
           cache: gradle
       - name: Run tooling API tests
-        run: ./gradlew :tooling:impl:build --continue
+        run: ./gradlew :tooling:build --continue
         env:
           ANDROIDIDE_TEST: true
           TEST_TOOLING_API_IMPL: true

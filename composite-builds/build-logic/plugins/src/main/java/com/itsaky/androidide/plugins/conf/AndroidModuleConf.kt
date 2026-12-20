@@ -56,7 +56,7 @@ fun Project.configureAndroidModule(
 
   val androidJar = extensions.getByType(AndroidComponentsExtension::class.java)
     .getAndroidJar(assertExists = true)
-  val frameworkStubsJar = findProject(":utilities:framework-stubs")!!.file("libs/android.jar")
+  val frameworkStubsJar = rootProject.file("build/android-stubs/android.jar")
     .also { it.parentFile.mkdirs() }
 
   if (!(frameworkStubsJar.exists() && frameworkStubsJar.isFile)) {

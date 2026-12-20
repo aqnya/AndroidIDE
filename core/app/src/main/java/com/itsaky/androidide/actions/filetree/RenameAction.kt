@@ -58,19 +58,19 @@ class RenameAction(context: Context, override val order: Int) :
     val binding = LayoutDialogTextInputBinding.inflate(LayoutInflater.from(context))
     val builder = DialogUtils.newMaterialDialogBuilder(context)
     binding.name.editText!!.hint =
-      context.getString(com.itsaky.androidide.resources.R.string.new_name)
+      context.getString(com.itsaky.androidide.R.string.new_name)
     binding.name.editText!!.setText(file.name)
-    builder.setTitle(com.itsaky.androidide.resources.R.string.rename_file)
-    builder.setMessage(com.itsaky.androidide.resources.R.string.msg_rename_file)
+    builder.setTitle(com.itsaky.androidide.R.string.rename_file)
+    builder.setMessage(com.itsaky.androidide.R.string.msg_rename_file)
     builder.setView(binding.root)
     builder.setNegativeButton(android.R.string.cancel, null)
-    builder.setPositiveButton(com.itsaky.androidide.resources.R.string.rename_file) {
+    builder.setPositiveButton(com.itsaky.androidide.R.string.rename_file) {
       dialogInterface,
       _ ->
       dialogInterface.dismiss()
       actionScope.launchAsyncWithProgress(
           configureFlashbar = { builder, cancelChecker ->
-            builder.message(com.itsaky.androidide.resources.R.string.please_wait)
+            builder.message(com.itsaky.androidide.R.string.please_wait)
           },
           action = { _, _ ->
             val name: String = binding.name.editText!!.text.toString().trim()
@@ -82,8 +82,8 @@ class RenameAction(context: Context, override val order: Int) :
 
             withContext(Dispatchers.Main) {
               flashMessage(
-                  if (renamed) com.itsaky.androidide.resources.R.string.renamed
-                  else com.itsaky.androidide.resources.R.string.rename_failed,
+                  if (renamed) com.itsaky.androidide.R.string.renamed
+                  else com.itsaky.androidide.R.string.rename_failed,
                   if (renamed) FlashType.SUCCESS else FlashType.ERROR)
               if (!renamed) {
                 return@withContext

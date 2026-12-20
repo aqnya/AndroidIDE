@@ -23,8 +23,7 @@ import com.itsaky.androidide.actions.ActionData
 import com.itsaky.androidide.actions.ActionItem
 import com.itsaky.androidide.actions.ActionMenu
 import com.itsaky.androidide.actions.EditorActivityAction
-import com.itsaky.androidide.resources.R
-
+import com.itsaky.androidide.R
 /** @author Akash Yadav */
 class FindActionMenu(context: Context, override val order: Int) : EditorActivityAction(),
   ActionMenu {

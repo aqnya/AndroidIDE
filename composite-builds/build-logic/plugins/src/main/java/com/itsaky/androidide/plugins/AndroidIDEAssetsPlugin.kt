@@ -78,7 +78,7 @@ class AndroidIDEAssetsPlugin : Plugin<Project> {
         // Tooling API JAR copier
         val copyToolingApiJar = tasks.register("copy${variantNameCapitalized}ToolingApiJar",
           AddFileToAssetsTask::class.java) {
-          val implPath = ":tooling:impl"
+          val implPath = ":tooling"
           val toolingApi = checkNotNull(rootProject.findProject(implPath)) {
             "Cannot find the Tooling Impl module with project path: '$implPath'"
           }

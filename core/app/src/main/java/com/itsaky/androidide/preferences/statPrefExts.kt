@@ -20,7 +20,7 @@ package com.itsaky.androidide.preferences
 import android.content.Context
 import androidx.preference.Preference
 import com.itsaky.androidide.preferences.internal.StatPreferences
-import com.itsaky.androidide.resources.R
+import com.itsaky.androidide.R
 import com.itsaky.androidide.stats.AndroidIDEStats
 import com.itsaky.androidide.stats.StatUploadWorker
 import kotlinx.parcelize.Parcelize

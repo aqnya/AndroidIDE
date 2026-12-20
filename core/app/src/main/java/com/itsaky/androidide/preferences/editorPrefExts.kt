@@ -43,8 +43,8 @@ import com.itsaky.androidide.preferences.internal.EditorPreferences.USE_ICU
 import com.itsaky.androidide.preferences.internal.EditorPreferences.USE_MAGNIFER
 import com.itsaky.androidide.preferences.internal.EditorPreferences.USE_SOFT_TAB
 import com.itsaky.androidide.preferences.internal.EditorPreferences.WORD_WRAP
-import com.itsaky.androidide.resources.R.drawable
-import com.itsaky.androidide.resources.R.string
+import com.itsaky.androidide.R.drawable
+import com.itsaky.androidide.R.string
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 import kotlin.reflect.KMutableProperty0

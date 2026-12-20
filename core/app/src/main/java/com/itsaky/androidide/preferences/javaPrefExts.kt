@@ -19,8 +19,8 @@ package com.itsaky.androidide.preferences
 
 import com.itsaky.androidide.R
 import com.itsaky.androidide.preferences.internal.JavaPreferences
-import com.itsaky.androidide.resources.R.drawable
-import com.itsaky.androidide.resources.R.string
+import com.itsaky.androidide.R.drawable
+import com.itsaky.androidide.R.string
 import kotlinx.parcelize.Parcelize
 
 @Parcelize

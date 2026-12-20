@@ -39,8 +39,8 @@ import com.itsaky.androidide.preferences.internal.BuildPreferences.isStacktraceE
 import com.itsaky.androidide.preferences.internal.BuildPreferences.isWarningModeAllEnabled
 import com.itsaky.androidide.preferences.internal.BuildPreferences.javaHome
 import com.itsaky.androidide.preferences.internal.BuildPreferences.launchAppAfterInstall
-import com.itsaky.androidide.resources.R.drawable
-import com.itsaky.androidide.resources.R.string
+import com.itsaky.androidide.R.drawable
+import com.itsaky.androidide.R.string
 import com.itsaky.androidide.tasks.executeAsync
 import com.itsaky.androidide.utils.Environment.GRADLE_USER_HOME
 import com.itsaky.androidide.utils.flashError

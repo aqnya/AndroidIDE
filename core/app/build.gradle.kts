@@ -12,14 +12,17 @@
  *  GNU General Public License for more details.
  *
  *  You should have received a copy of the GNU General Public License
- *   along with AndroidIDE.  If not, see <https://www.gnu.org/licenses/>.
+ *  along with AndroidIDE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 @file:Suppress("UnstableApiUsage")
 
+import com.google.protobuf.gradle.id
 import com.itsaky.androidide.build.config.BuildConfig
 import com.itsaky.androidide.desugaring.utils.JavaIOReplacements.applyJavaIOReplacements
 import com.itsaky.androidide.plugins.AndroidIDEAssetsPlugin
+import com.itsaky.androidide.plugins.LexerGeneratorPlugin
+import com.itsaky.androidide.plugins.TerminalBootstrapPackagesPlugin
 
 plugins {
   id("com.itsaky.androidide.core-app")
@@ -29,10 +32,14 @@ plugins {
   id("kotlin-parcelize")
   id("androidx.navigation.safeargs.kotlin")
   id("com.itsaky.androidide.desugaring")
+  id("com.google.devtools.ksp") version libs.versions.ksp
+  id("com.google.protobuf")
 }
 
 apply {
   plugin(AndroidIDEAssetsPlugin::class.java)
+  plugin(LexerGeneratorPlugin::class.java)
+  plugin(TerminalBootstrapPackagesPlugin::class.java)
 }
 
 buildscript {
@@ -42,16 +49,51 @@ buildscript {
   }
 }
 
+val packageVariant = System.getenv("TERMUX_PACKAGE_VARIANT") ?: "apt-android-7"
+
 android {
   namespace = BuildConfig.packageName
+  ndkVersion = BuildConfig.ndkVersion
 
   defaultConfig {
     applicationId = BuildConfig.packageName
     vectorDrawables.useSupportLibrary = true
+
+    buildConfigField(
+      "String",
+      "TERMUX_PACKAGE_VARIANT",
+      "\"$packageVariant\""
+    )
+    manifestPlaceholders["TERMUX_PACKAGE_NAME"] = BuildConfig.packageName
+    manifestPlaceholders["TERMUX_APP_NAME"] = "AndroidIDE"
+
+    externalNativeBuild {
+      ndkBuild {
+        cFlags(
+          "-std=c11",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-Os",
+          "-fno-stack-protector",
+          "-Wl,--gc-sections"
+        )
+      }
+    }
+  }
+
+  externalNativeBuild {
+    ndkBuild {
+      path = file("src/main/cpp/Android.mk")
+    }
   }
 
   androidResources {
     generateLocaleConfig = true
+  }
+
+  buildFeatures {
+    aidl = true
   }
 
   buildTypes {
@@ -60,9 +102,63 @@ android {
     }
   }
 
+  sourceSets {
+    getByName("androidTest") {
+      assets.srcDirs(rootProject.file("build/android-stubs"))
+    }
+  }
+
+  testOptions {
+    unitTests {
+      isIncludeAndroidResources = true
+      isReturnDefaultValues = true
+    }
+  }
+
   lint {
     abortOnError = false
-    disable.addAll(arrayOf("VectorPath", "NestedWeights", "ContentDescription", "SmallSp"))
+    disable.addAll(
+      arrayOf(
+        "VectorPath",
+        "NestedWeights",
+        "ContentDescription",
+        "SmallSp",
+        "ProtectedPermissions"
+      )
+    )
+  }
+
+  packaging {
+    resources {
+      excludes.addAll(
+        arrayOf(
+          "META-INF/LICENSE",
+          "META-INF/LICENSE.md",
+          "META-INF/LICENSE.txt",
+          "META-INF/LICENSE-notice.md",
+          "META-INF/NOTICE",
+          "META-INF/NOTICE.md",
+          "META-INF/NOTICE.txt",
+          "META-INF/DEPENDENCIES",
+        )
+      )
+    }
+  }
+}
+
+protobuf {
+  protoc {
+    artifact = "com.google.protobuf:protoc:4.27.0"
+  }
+
+  generateProtoTasks {
+    all().forEach {
+      it.builtins {
+        id("java") {
+          option("lite")
+        }
+      }
+    }
   }
 }
 
@@ -74,12 +170,13 @@ kapt {
 
 desugaring {
   replacements {
-    includePackage(
-      "org.eclipse.jgit",
-    )
-
+    includePackage("org.eclipse.jgit")
     applyJavaIOReplacements()
   }
+}
+
+configurations.matching { it.name.startsWith("androidTest") }.configureEach {
+  exclude(group = "com.google.protobuf", module = "protobuf-lite")
 }
 
 dependencies {
@@ -88,22 +185,56 @@ dependencies {
   // Annotation processors
   kapt(libs.common.glide.ap)
   kapt(libs.google.auto.service)
-  kapt(projects.annotation.processors)
+  kapt(projects.annotation)
+  ksp(projects.annotation)
 
+  // Merged modules
+  implementation(projects.annotation)
+  implementation(projects.tooling)
+
+  // AndroidIDE tree-sitter
+  implementation(libs.androidide.ts)
+  implementation(libs.androidide.ts.java)
+  implementation(libs.androidide.ts.json)
+  implementation(libs.androidide.ts.kotlin)
+  implementation(libs.androidide.ts.log)
+  implementation(libs.androidide.ts.xml)
+
+  // Common libraries
   implementation(libs.common.editor)
   implementation(libs.common.utilcode)
   implementation(libs.common.glide)
   implementation(libs.common.jsoup)
+  implementation(libs.common.kotlin)
   implementation(libs.common.kotlin.coroutines.android)
+  implementation(libs.common.lang3)
+  implementation(libs.common.jkotlin)
+  implementation(libs.common.jsonrpc)
+  implementation(libs.common.javaparser)
+  implementation(libs.common.io)
   implementation(libs.common.retrofit)
   implementation(libs.common.retrofit.gson)
   implementation(libs.common.charts)
   implementation(libs.common.hiddenApiBypass)
+  implementation(libs.common.termuxAmLib)
+  implementation(libs.common.markwon.core)
+  implementation(libs.common.markwon.extStrikethrough)
+  implementation(libs.common.markwon.linkify)
+  implementation(libs.common.markwon.recycler)
+  implementation(libs.aapt2.annotations)
   implementation(libs.aapt2.common)
 
   implementation(libs.google.auto.service.annotations)
   implementation(libs.google.gson)
   implementation(libs.google.guava)
+  implementation(libs.google.protobuf)
+  implementation(libs.google.material)
+  implementation(libs.google.flexbox)
+  implementation(libs.common.javapoet)
+
+  // XML
+  implementation(libs.xml.remark)
+  implementation(libs.xml.resolver)
 
   // Git
   implementation(libs.git.jgit)
@@ -113,9 +244,13 @@ dependencies {
   implementation(libs.androidx.annotation)
   implementation(libs.androidx.appcompat)
   implementation(libs.androidx.cardview)
+  implementation(libs.androidx.collection)
   implementation(libs.androidx.constraintlayout)
   implementation(libs.androidx.coordinatorlayout)
+  implementation(libs.androidx.core)
+  implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.drawer)
+  implementation(libs.androidx.fragment.ktx)
   implementation(libs.androidx.grid)
   implementation(libs.androidx.nav.fragment)
   implementation(libs.androidx.nav.ui)
@@ -124,59 +259,54 @@ dependencies {
   implementation(libs.androidx.transition)
   implementation(libs.androidx.vectors)
   implementation(libs.androidx.animated.vectors)
+  implementation(libs.androidx.viewpager)
+  implementation(libs.androidx.window.v1alpha9)
   implementation(libs.androidx.work)
   implementation(libs.androidx.work.ktx)
-  implementation(libs.google.material)
-  implementation(libs.google.flexbox)
+  implementation(libs.androidx.tracing)
+  implementation(libs.androidx.tracing.ktx)
 
-  // Kotlin
-  implementation(libs.androidx.core.ktx)
-  implementation(libs.common.kotlin)
-
-  // Dependencies in composite build
+  // Composite builds
   implementation(libs.composite.appintro)
   implementation(libs.composite.desugaringCore)
   implementation(libs.composite.javapoet)
+  implementation(libs.composite.fuzzysearch)
+  implementation(libs.composite.javac)
+  implementation(libs.composite.javaCompiler)
+  implementation(libs.composite.jdkCompiler)
+  implementation(libs.composite.jdkJdeps)
+  implementation(libs.composite.jaxp)
+  implementation(libs.composite.jdt)
+  implementation(libs.composite.layoutlibApi)
+  implementation(libs.composite.googleJavaFormat)
 
-  // Local projects here
-  implementation(projects.core.actions)
-  implementation(projects.core.common)
-  implementation(projects.core.indexingApi)
-  implementation(projects.core.indexingCore)
-  implementation(projects.core.lspApi)
-  implementation(projects.core.projects)
-  implementation(projects.core.resources)
-  implementation(projects.editor.impl)
-  implementation(projects.editor.lexers)
-  implementation(projects.event.eventbus)
-  implementation(projects.event.eventbusAndroid)
-  implementation(projects.event.eventbusEvents)
-  implementation(projects.java.javacServices)
-  implementation(projects.java.lsp)
-  implementation(projects.logging.idestats)
-  implementation(projects.logging.logsender)
-  implementation(projects.termux.application)
-  implementation(projects.termux.view)
-  implementation(projects.termux.emulator)
-  implementation(projects.termux.shared)
-  implementation(projects.tooling.api)
-  implementation(projects.tooling.pluginConfig)
-  implementation(projects.utilities.buildInfo)
-  implementation(projects.utilities.lookup)
-  implementation(projects.utilities.preferences)
-  implementation(projects.utilities.templatesApi)
-  implementation(projects.utilities.templatesImpl)
-  implementation(projects.utilities.treeview)
-  implementation(projects.utilities.uidesigner)
-  implementation(projects.utilities.xmlInflater)
-  implementation(projects.xml.aaptcompiler)
-  implementation(projects.xml.lsp)
-  implementation(projects.xml.utils)
+  // Logging
+  implementation(libs.logging.logback.core)
+  implementation(libs.logging.logback.classic) {
+    exclude(group = "ch.qos.logback", module = "logback-core")
+  }
 
-  // This is to build the tooling-api-impl project before the app is built
-  // So we always copy the latest JAR file to assets
-  compileOnly(projects.tooling.impl)
+  testImplementation(libs.tests.junit)
+  testImplementation(libs.tests.junit.jupiter)
+  testImplementation(libs.tests.google.truth)
+  testImplementation(libs.tests.robolectric)
+  testImplementation(libs.tests.mockito.kotlin)
+  testImplementation(libs.tests.mockk)
 
-  testImplementation(projects.testing.unitTest)
-  androidTestImplementation(projects.testing.androidTest)
+  androidTestImplementation(libs.tests.androidx.junit)
+  androidTestImplementation(libs.tests.androidx.test.core)
+  androidTestImplementation(libs.tests.androidx.test.runner)
+  androidTestImplementation(libs.tests.androidx.test.rules)
+  androidTestImplementation(libs.tests.androidx.espresso.core)
+  androidTestImplementation(libs.tests.androidx.espresso.contrib)
+  androidTestImplementation(libs.tests.androidx.uiautomator)
+  androidTestImplementation(libs.tests.junit)
+  androidTestImplementation(libs.tests.google.truth)
+  androidTestImplementation(libs.tests.barista) {
+    exclude("org.jetbrains.kotlin")
+  }
+  androidTestImplementation(libs.androidx.benchmark.junit4)
+  androidTestImplementation(libs.androidx.work)
+  androidTestImplementation(libs.androidx.work.ktx)
+  androidTestImplementation(libs.tests.androidx.work.testing)
 }

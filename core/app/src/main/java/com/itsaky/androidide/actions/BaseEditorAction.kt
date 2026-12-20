@@ -56,7 +56,7 @@ abstract class BaseEditorAction : EditorActionItem {
 
   fun tintDrawable(context: Context, drawable: Drawable): Drawable {
     drawable.setTint(
-      ContextCompat.getColor(context, com.itsaky.androidide.resources.R.color.primaryIconColor)
+      ContextCompat.getColor(context, com.itsaky.androidide.R.color.primaryIconColor)
     )
     return drawable
   }

@@ -23,8 +23,7 @@ import com.itsaky.androidide.actions.ActionData
 import com.itsaky.androidide.actions.EditorActivityAction
 import com.itsaky.androidide.actions.markInvisible
 import com.itsaky.androidide.projects.IProjectManager
-import com.itsaky.androidide.resources.R
-
+import com.itsaky.androidide.R
 /** @author Akash Yadav */
 class FindInProjectAction() : EditorActivityAction() {
 

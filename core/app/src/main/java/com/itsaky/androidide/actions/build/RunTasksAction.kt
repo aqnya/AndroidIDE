@@ -22,8 +22,7 @@ import androidx.core.content.ContextCompat
 import com.itsaky.androidide.actions.ActionData
 import com.itsaky.androidide.actions.BaseBuildAction
 import com.itsaky.androidide.fragments.RunTasksDialogFragment
-import com.itsaky.androidide.resources.R
-
+import com.itsaky.androidide.R
 /** @author Akash Yadav */
 class RunTasksAction(context: Context, override val order: Int) : BaseBuildAction() {
   override val id: String = "ide.editor.build.runTasks"

@@ -28,7 +28,7 @@ import com.itsaky.androidide.fragments.SearchResultFragment;
 import com.itsaky.androidide.fragments.output.AppLogFragment;
 import com.itsaky.androidide.fragments.output.BuildOutputFragment;
 import com.itsaky.androidide.fragments.output.IDELogFragment;
-import com.itsaky.androidide.resources.R;
+import com.itsaky.androidide.R;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;

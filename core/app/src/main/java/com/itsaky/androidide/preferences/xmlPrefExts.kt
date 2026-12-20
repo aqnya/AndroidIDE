@@ -19,7 +19,7 @@ package com.itsaky.androidide.preferences
 
 import androidx.preference.Preference
 import com.itsaky.androidide.preferences.internal.XmlPreferences
-import com.itsaky.androidide.resources.R.string
+import com.itsaky.androidide.R.string
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 import org.eclipse.lemminx.dom.builder.EmptyElements

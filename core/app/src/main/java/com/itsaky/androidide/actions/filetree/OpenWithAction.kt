@@ -21,7 +21,7 @@ import android.content.Context
 import android.content.Intent
 import com.itsaky.androidide.actions.ActionData
 import com.itsaky.androidide.actions.requireFile
-import com.itsaky.androidide.resources.R
+import com.itsaky.androidide.R
 import com.itsaky.androidide.utils.IntentUtils
 
 /**
