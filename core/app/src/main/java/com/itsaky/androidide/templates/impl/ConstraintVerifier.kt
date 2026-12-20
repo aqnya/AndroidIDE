@@ -17,6 +17,8 @@
 
 package com.itsaky.androidide.templates.impl
 
+
+import com.itsaky.androidide.R
 import com.itsaky.androidide.app.BaseApplication
 import com.itsaky.androidide.templates.ParameterConstraint
 import com.itsaky.androidide.templates.ParameterConstraint.CLASS

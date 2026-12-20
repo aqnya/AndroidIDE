@@ -1,5 +1,7 @@
 package com.termux.shared.android;
 
+import com.itsaky.androidide.R;
+
 import android.app.ActivityManager;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;

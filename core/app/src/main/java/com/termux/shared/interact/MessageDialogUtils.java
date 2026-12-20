@@ -1,5 +1,7 @@
 package com.termux.shared.interact;
 
+import com.itsaky.androidide.R;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;

@@ -17,6 +17,8 @@
 
 package com.itsaky.androidide.templates
 
+
+import com.itsaky.androidide.R
 import android.view.View
 import androidx.annotation.StringRes
 import com.itsaky.androidide.templates.Language.Java

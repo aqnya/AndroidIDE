@@ -1,5 +1,7 @@
 package com.termux.shared.shell.command.runner.app;
 
+import com.itsaky.androidide.R;
+
 import android.content.Context;
 import android.system.ErrnoException;
 import android.system.Os;

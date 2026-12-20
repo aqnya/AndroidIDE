@@ -17,6 +17,8 @@
 
 package com.itsaky.androidide.logsender;
 
+import com.itsaky.androidide.R;
+
 import android.app.Notification;
 import android.app.Notification.BigTextStyle;
 import android.app.Notification.Builder;

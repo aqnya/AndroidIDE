@@ -1,5 +1,7 @@
 package com.termux.shared.termux.notification;
 
+import com.itsaky.androidide.R;
+
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;

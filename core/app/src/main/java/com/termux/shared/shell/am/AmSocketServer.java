@@ -1,5 +1,7 @@
 package com.termux.shared.shell.am;
 
+import com.itsaky.androidide.R;
+
 import android.Manifest;
 import android.app.Application;
 import android.content.Context;

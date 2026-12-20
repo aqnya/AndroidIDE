@@ -1,5 +1,7 @@
 package com.termux.shared.termux.shell.command.runner.terminal;
 
+import com.itsaky.androidide.R;
+
 import android.content.Context;
 import android.system.OsConstants;
 

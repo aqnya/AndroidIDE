@@ -1,5 +1,7 @@
 package com.termux.shared.termux.extrakeys;
 
+import com.itsaky.androidide.R;
+
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Build;

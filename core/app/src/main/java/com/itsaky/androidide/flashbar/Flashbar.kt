@@ -17,6 +17,8 @@
 
 package com.itsaky.androidide.flashbar
 
+
+import com.itsaky.androidide.R
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.PorterDuff

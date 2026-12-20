@@ -1,5 +1,7 @@
 package com.termux.view.textselection;
 
+import com.itsaky.androidide.R;
+
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Rect;

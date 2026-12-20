@@ -17,6 +17,8 @@
 
 package com.itsaky.androidide.uidesigner
 
+
+import com.itsaky.androidide.R
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup

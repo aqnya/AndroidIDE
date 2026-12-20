@@ -16,6 +16,8 @@
  */
 package com.itsaky.androidide.lsp.java
 
+
+import com.itsaky.androidide.R
 import androidx.annotation.RestrictTo
 import com.itsaky.androidide.eventbus.events.editor.DocumentChangeEvent
 import com.itsaky.androidide.eventbus.events.editor.DocumentCloseEvent

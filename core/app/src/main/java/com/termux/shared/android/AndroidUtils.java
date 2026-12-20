@@ -1,5 +1,7 @@
 package com.termux.shared.android;
 
+import com.itsaky.androidide.R;
+
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;

@@ -1,5 +1,7 @@
 package com.termux.shared.termux;
 
+import com.itsaky.androidide.R;
+
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;

@@ -17,6 +17,8 @@
 
 package com.itsaky.androidide.preferences
 
+
+import com.itsaky.androidide.R
 import android.content.Context
 import android.graphics.PorterDuff.Mode.SRC_ATOP
 import android.graphics.PorterDuffColorFilter

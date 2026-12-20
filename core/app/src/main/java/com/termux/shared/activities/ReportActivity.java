@@ -1,5 +1,7 @@
 package com.termux.shared.activities;
 
+import com.itsaky.androidide.R;
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
