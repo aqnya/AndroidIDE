@@ -94,34 +94,6 @@ dependencyResolutionManagement {
   }
 }
 
-buildscript {
-  repositories {
-    mavenCentral()
-  }
-  if (gradle.startParameter.taskNames.any { it.contains("nyx", ignoreCase = true) }) {
-    dependencies {
-      classpath("com.mooltiverse.oss.nyx:gradle:2.5.2")
-    }
-  }
-}
-
-val needsNyx = gradle.startParameter.taskNames.any { it.contains("nyx", ignoreCase = true) }
-
-val isGitRepo by lazy {
-  cmdOutput("git", "rev-parse", "--is-inside-work-tree").trim() == "true"
-}
-
-private fun cmdOutput(vararg args: String): String {
-  return ProcessBuilder(*args)
-    .directory(File("."))
-    .redirectErrorStream(true)
-    .start()
-    .inputStream
-    .bufferedReader()
-    .readText()
-    .trim()
-}
-
 FDroidConfig.load(rootDir)
 
 if (FDroidConfig.hasRead && FDroidConfig.isFDroidBuild) {
@@ -133,15 +105,9 @@ if (FDroidConfig.hasRead && FDroidConfig.isFDroidBuild) {
 
     project.setProperty("version", simpleVersion)
   }
-} else if (isGitRepo) {
-  if (needsNyx) {
-    apply {
-      plugin("com.mooltiverse.oss.nyx")
-    }
-  } else {
-    gradle.rootProject {
-      version = "v1.0.0-internal"
-    }
+} else {
+  gradle.rootProject {
+    version = "v1.0.0-internal"
   }
 }
 
