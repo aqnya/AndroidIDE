@@ -211,9 +211,7 @@ public class ToolsManager {
     final var contents = readInitScript();
 
     FilesKt.writeText(initScriptBak, contents, StandardCharsets.UTF_8);
-    if (!initScript.exists()) {
-      FilesKt.writeText(initScript, contents, StandardCharsets.UTF_8);
-    }
+    FilesKt.writeText(initScript, contents, StandardCharsets.UTF_8);
   }
 
   @NonNull

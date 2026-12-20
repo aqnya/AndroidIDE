@@ -17,7 +17,6 @@
 
 package com.itsaky.androidide.plugins.tasks
 
-import com.itsaky.androidide.build.config.VersionUtils
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
@@ -48,37 +47,20 @@ abstract class GenerateInitScriptTask : DefaultTask() {
       }
 
     outFile.get().asFile.bufferedWriter().use {
-
       it.write(
         """
-      initscript {
-          repositories {
-              
-              // Always specify the snapshots repository first
-              maven {
-                  // Add snapshots repository for AndroidIDE CI builds
-                  url "${VersionUtils.SONATYPE_SNAPSHOTS_REPO}"
-              }
-              
-              maven {
-                  // Add public repository for AndroidIDE release builds
-                  url "${VersionUtils.SONATYPE_PUBLIC_REPO}"
-              }
-              
-              mavenCentral()
-              google()
-          }
-
-          dependencies {
-              classpath('${mavenGroupId.get()}:gradle-plugin:${downloadVersion.get()}') {
-                  setChanging(false)
-              }
-          }
-      }
-      
-      apply plugin: com.itsaky.androidide.gradle.AndroidIDEInitScriptPlugin
-    """
-          .trimIndent()
+        gradle.settingsEvaluated { settings ->
+            settings.pluginManagement.repositories {
+                google()
+                mavenCentral()
+                gradlePluginPortal()
+            }
+            settings.dependencyResolutionManagement.repositories {
+                google()
+                mavenCentral()
+            }
+        }
+        """.trimIndent()
       )
     }
   }
