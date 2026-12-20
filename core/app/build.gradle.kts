@@ -66,20 +66,6 @@ android {
     )
     manifestPlaceholders["TERMUX_PACKAGE_NAME"] = BuildConfig.packageName
     manifestPlaceholders["TERMUX_APP_NAME"] = "AndroidIDE"
-
-    externalNativeBuild {
-      ndkBuild {
-        cFlags(
-          "-std=c11",
-          "-Wall",
-          "-Wextra",
-          "-Werror",
-          "-Os",
-          "-fno-stack-protector",
-          "-Wl,--gc-sections"
-        )
-      }
-    }
   }
 
   externalNativeBuild {
