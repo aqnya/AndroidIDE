@@ -79,10 +79,6 @@ class PermissionsFragment : OnboardingMultiActionFragment(), SlidePolicy {
         R.string.permission_title_storage, R.string.permission_desc_storage,
         isStoragePermissionGranted(context)))
 
-      permissions.add(OnboardingPermissionItem(Manifest.permission.REQUEST_INSTALL_PACKAGES,
-        R.string.permission_title_install_packages, R.string.permission_desc_install_packages,
-        canRequestPackageInstalls(context)))
-
       return permissions
     }
 
@@ -101,15 +97,9 @@ class PermissionsFragment : OnboardingMultiActionFragment(), SlidePolicy {
     }
 
     @JvmStatic
-    fun canRequestPackageInstalls(context: Context): Boolean {
-      return context.packageManager.canRequestPackageInstalls()
-    }
-
-    @JvmStatic
     fun isPermissionGranted(context: Context, permission: String): Boolean {
       return when (permission) {
         Manifest.permission_group.STORAGE -> isStoragePermissionGranted(context)
-        Manifest.permission.REQUEST_INSTALL_PACKAGES -> context.packageManager.canRequestPackageInstalls()
         else -> checkSelfPermission(context, permission)
       }
     }
@@ -131,10 +121,8 @@ class PermissionsFragment : OnboardingMultiActionFragment(), SlidePolicy {
   }
 
   private fun requestPermission(permission: String) {
-    when (permission) {
-      Manifest.permission_group.STORAGE -> requestStoragePermission()
-      Manifest.permission.REQUEST_INSTALL_PACKAGES -> requestSettingsTogglePermission(
-        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+    if (permission == Manifest.permission_group.STORAGE) {
+      requestStoragePermission()
     }
   }
 
