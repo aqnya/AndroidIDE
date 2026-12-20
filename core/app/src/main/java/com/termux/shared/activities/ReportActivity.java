@@ -17,7 +17,6 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.itsaky.androidide.app.BaseIDEActivity;
-import com.termux.shared.R;
 import com.termux.shared.data.DataUtils;
 import com.itsaky.androidide.databinding.ActivityReportBinding;
 import com.termux.shared.errors.Error;

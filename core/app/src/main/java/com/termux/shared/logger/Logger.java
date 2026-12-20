@@ -10,7 +10,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
-import com.termux.shared.R;
 import com.termux.shared.data.DataUtils;
 
 import java.io.IOException;
