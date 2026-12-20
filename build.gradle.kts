@@ -42,6 +42,13 @@ buildscript {
   dependencies {
     classpath(libs.kotlin.gradle.plugin)
     classpath(libs.nav.safe.args.gradle.plugin)
+    // Align BouncyCastle to 1.75 (Gradle 8.8's bundled bcprov): AGP 8.5's
+    // bcpkix 1.77 breaks UTP TLS cert generation
+    // (NoSuchFieldError: xmss_SHAKE128_512ph).
+    // See https://issuetracker.google.com/issues/380600747
+    classpath("org.bouncycastle:bcprov-jdk18on:1.75")
+    classpath("org.bouncycastle:bcpkix-jdk18on:1.75")
+    classpath("org.bouncycastle:bcutil-jdk18on:1.75")
   }
 }
 

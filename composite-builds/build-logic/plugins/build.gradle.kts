@@ -43,6 +43,10 @@ dependencies {
   implementation(libs.common.antlr4)
   implementation(libs.google.gson)
   implementation(libs.google.java.format)
+  // BouncyCastle alignment to 1.75, see root build.gradle.kts
+  implementation("org.bouncycastle:bcprov-jdk18on:1.75")
+  implementation("org.bouncycastle:bcpkix-jdk18on:1.75")
+  implementation("org.bouncycastle:bcutil-jdk18on:1.75")
 }
 
 gradlePlugin {

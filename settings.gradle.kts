@@ -19,6 +19,25 @@
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
+// Align BouncyCastle on every project's plugin (buildscript) classpath to
+// 1.75, matching the bcprov bundled with the Gradle 8.8 distribution (parent
+// classloader). AGP 8.5's bcpkix 1.77 otherwise fails UTP TLS cert
+// generation in connected tests with NoSuchFieldError:
+// xmss_SHAKE128_512ph (field absent from bcprov 1.75).
+// See https://issuetracker.google.com/issues/380600747
+gradle.beforeProject {
+  buildscript.configurations.configureEach {
+    resolutionStrategy {
+      force(
+        "org.bouncycastle:bcprov-jdk18on:1.75",
+        "org.bouncycastle:bcpkix-jdk18on:1.75",
+        "org.bouncycastle:bcutil-jdk18on:1.75",
+        "org.bouncycastle:bcpg-jdk18on:1.75",
+      )
+    }
+  }
+}
+
 pluginManagement {
   includeBuild("composite-builds/build-logic") {
     name = "build-logic"
