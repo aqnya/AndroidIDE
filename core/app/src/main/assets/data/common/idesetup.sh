@@ -307,6 +307,25 @@ if [ ! command -v "$pkgm" ] &>/dev/null; then
   exit 1
 fi
 
+# Trust the AndroidIDE APT repository. Its old signing key has expired, so apt
+# rejects the repository unless signature verification is explicitly disabled.
+trust_apt_repositories() {
+  apt_dir="${PREFIX:-$SYSROOT}/etc/apt"
+  [ -d "$apt_dir" ] || return
+  for file in "$apt_dir/sources.list" "$apt_dir"/sources.list.d/*; do
+    [ -f "$file" ] || continue
+    if ! grep -q "trusted=yes" "$file"; then
+      if grep -qE '^[[:space:]]*deb[[:space:]]+\[' "$file"; then
+        sed -i 's/^\([[:space:]]*deb[[:space:]]*\[\)/\1trusted=yes /' "$file"
+      else
+        sed -i 's/^\([[:space:]]*deb[[:space:]]\+\)/\1[trusted=yes] /' "$file"
+      fi
+    fi
+  done
+}
+
+trust_apt_repositories
+
 # Update repositories and packages
 print_info "Update packages..."
 

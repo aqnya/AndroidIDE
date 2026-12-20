@@ -30,7 +30,10 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.ZipEntry;
@@ -213,6 +216,8 @@ public final class TermuxInstaller {
                         throw new RuntimeException("Moving termux prefix staging to prefix directory failed");
                     }
 
+                    trustAptRepositories();
+
                     Logger.logInfo(LOG_TAG, "Bootstrap packages installed successfully.");
 
                     // Recreate env file since termux prefix was wiped earlier
@@ -234,6 +239,47 @@ public final class TermuxInstaller {
                 }
             }
         }.start();
+    }
+
+    /**
+     * Mark AndroidIDE APT repositories as trusted.
+     *
+     * The old AndroidIDE repository signing key has expired, which causes apt to reject the
+     * repository metadata during onboarding setup.
+     */
+    private static void trustAptRepositories() {
+        File aptDir = new File(TERMUX_PREFIX_DIR, "etc/apt");
+        trustAptSources(new File(aptDir, "sources.list"));
+
+        File sourcesDir = new File(aptDir, "sources.list.d");
+        File[] files = sourcesDir.listFiles();
+        if (files != null) {
+            for (File file : files) {
+                trustAptSources(file);
+            }
+        }
+    }
+
+    private static void trustAptSources(File file) {
+        if (file == null || !file.isFile()) {
+            return;
+        }
+
+        try {
+            String contents = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            if (contents.contains("trusted=yes")) {
+                return;
+            }
+
+            String updated = contents
+                .replaceAll("(?m)^(\\s*deb\\s+)\\[", "$1[trusted=yes ")
+                .replaceAll("(?m)^(\\s*deb\\s+)(?!\\[)", "$1[trusted=yes] ");
+            if (!updated.equals(contents)) {
+                Files.write(file.toPath(), updated.getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (IOException e) {
+            Logger.logError(LOG_TAG, "Failed to update APT source file " + file + ": " + e.getMessage());
+        }
     }
 
     public static void showBootstrapErrorDialog(Activity activity, Runnable whenDone, String message) {
