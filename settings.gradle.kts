@@ -98,10 +98,14 @@ buildscript {
   repositories {
     mavenCentral()
   }
-  dependencies {
-    classpath("com.mooltiverse.oss.nyx:gradle:2.5.2")
+  if (gradle.startParameter.taskNames.any { it.contains("nyx", ignoreCase = true) }) {
+    dependencies {
+      classpath("com.mooltiverse.oss.nyx:gradle:2.5.2")
+    }
   }
 }
+
+val needsNyx = gradle.startParameter.taskNames.any { it.contains("nyx", ignoreCase = true) }
 
 val isGitRepo by lazy {
   cmdOutput("git", "rev-parse", "--is-inside-work-tree").trim() == "true"
@@ -129,9 +133,15 @@ if (FDroidConfig.hasRead && FDroidConfig.isFDroidBuild) {
 
     project.setProperty("version", simpleVersion)
   }
-} else if(isGitRepo) {
-  apply {
-    plugin("com.mooltiverse.oss.nyx")
+} else if (isGitRepo) {
+  if (needsNyx) {
+    apply {
+      plugin("com.mooltiverse.oss.nyx")
+    }
+  } else {
+    gradle.rootProject {
+      version = "v1.0.0-internal"
+    }
   }
 }
 
