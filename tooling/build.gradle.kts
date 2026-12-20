@@ -190,7 +190,6 @@ dependencies {
 
   implementation(kotlin("stdlib"))
   implementation(libs.androidx.annotation)
-  implementation(libs.common.javapoet)
   implementation(libs.common.ksp)
   implementation(libs.google.auto.service.annotations)
   implementation(libs.google.guava)

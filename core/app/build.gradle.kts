@@ -175,7 +175,9 @@ dependencies {
   ksp(projects.annotation)
 
   // Merged modules
-  implementation(projects.annotation)
+  implementation(projects.annotation) {
+    exclude(group = "com.squareup", module = "javapoet")
+  }
   implementation(projects.tooling)
 
   // AndroidIDE tree-sitter
@@ -218,7 +220,6 @@ dependencies {
   implementation(libs.google.protobuf)
   implementation(libs.google.material)
   implementation(libs.google.flexbox)
-  implementation(libs.common.javapoet)
 
   // XML
   implementation(libs.xml.remark)
