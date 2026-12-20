@@ -188,6 +188,8 @@ dependencies {
 
   // Common libraries
   implementation(libs.common.editor)
+  implementation(libs.common.antlr4.runtime)
+  compileOnly(libs.common.antlr4)
   implementation(libs.common.utilcode)
   implementation(libs.common.glide)
   implementation(libs.common.jsoup)
