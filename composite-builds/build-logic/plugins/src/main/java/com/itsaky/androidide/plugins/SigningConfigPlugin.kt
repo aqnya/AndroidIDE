@@ -12,68 +12,55 @@
  *  GNU General Public License for more details.
  *
  *  You should have received a copy of the GNU General Public License
- *   along with AndroidIDE.  If not, see <https://www.gnu.org/licenses/>.
+ *  along with AndroidIDE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 package com.itsaky.androidide.plugins
 
 import com.android.build.gradle.BaseExtension
-import com.itsaky.androidide.build.config.KEY_ALIAS
-import com.itsaky.androidide.build.config.KEY_PASS
-import com.itsaky.androidide.build.config.KEY_STORE_PASS
 import com.itsaky.androidide.build.config.isFDroidBuild
-import com.itsaky.androidide.build.config.signingKey
-import com.itsaky.androidide.plugins.util.SigningKeyUtils.downloadSigningKey
-import com.itsaky.androidide.plugins.util.SigningKeyUtils.getEnvOrProp
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 
 /**
- * Configures the signing keys to application modules.
+ * Configures the fixed signing key for application modules.
  *
  * @author Akash Yadav
  */
 class SigningConfigPlugin : Plugin<Project> {
 
+  companion object {
+
+    private const val KEY_STORE_FILE = "core/app/dev.keystore"
+    private const val KEY_ALIAS = "androidide"
+    private const val KEY_PASSWORD = "ed68424fb109e5aa8146e4b86caa72e3"
+  }
+
   override fun apply(target: Project) {
     target.run {
 
       if (isFDroidBuild) {
-        logger.warn("!!! Do not apply ${javaClass.simpleName} when building or F-Droid.")
+        logger.warn("!!! Do not apply ${javaClass.simpleName} when building for F-Droid.")
         return
       }
 
-      downloadSigningKey()
-
-      val signingKey = signingKey.get().asFile
+      val signingKey = rootProject.file(KEY_STORE_FILE)
       if (!signingKey.exists()) {
-        logger.warn("Signing key not found. Debug signing will be used.")
+        logger.warn("Signing key not found at ${signingKey.absolutePath}.")
         return
       }
 
-      // Create and apply the signing config
+      // Create and apply the signing config to all build types
       extensions.getByType(BaseExtension::class.java).let { extension ->
-        // Keystore credentials
-        val alias = getEnvOrProp(KEY_ALIAS)
-        val storePass = getEnvOrProp(KEY_STORE_PASS)
-        val keyPass = getEnvOrProp(KEY_PASS)
+        val config = extension.signingConfigs.create("common") {
+          storeFile = signingKey
+          keyAlias = KEY_ALIAS
+          storePassword = KEY_PASSWORD
+          keyPassword = KEY_PASSWORD
+        }
 
-        if (alias != null && storePass != null && keyPass != null && signingKey.exists()) {
-          val config = extension.signingConfigs.create("common") {
-            storeFile = signingKey
-            keyAlias = alias
-            storePassword = storePass
-            keyPassword = keyPass
-          }
-
-          extension.buildTypes.forEach { buildType ->
-            buildType.signingConfig = config
-          }
-        } else {
-          logger.warn(
-            "Signing info not configured. keystoreFile=$signingKey[exists=${signingKey.exists()}]"
-          )
-          null
+        extension.buildTypes.forEach { buildType ->
+          buildType.signingConfig = config
         }
       }
     }
