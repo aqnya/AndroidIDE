@@ -136,13 +136,23 @@ object AndroidModulePropertyCopier {
       javaDirectories = provider.javaDirectories
       jniLibsDirectories = provider.jniLibsDirectories
       kotlinDirectories = provider.kotlinDirectories
-      manifestFile = provider.manifestFile
+      manifestFile = provider.manifestFile ?: DefaultSourceProvider.NoFile
       mlModelsDirectories = provider.mlModelsDirectories
       name = provider.name
       renderscriptDirectories = provider.renderscriptDirectories
       resDirectories = provider.resDirectories
       resourcesDirectories = provider.resourcesDirectories
       shadersDirectories = provider.shadersDirectories
+      baselineProfileDirectories = provider.baselineProfileDirectories
+      keepRulesDirectories = provider.keepRulesDirectories
+      aarKeepRulesDirectories = provider.aarKeepRulesDirectories
+      apiConfigurationName = provider.apiConfigurationName ?: ""
+      compileOnlyConfigurationName = provider.compileOnlyConfigurationName ?: ""
+      compileOnlyApiConfigurationName = provider.compileOnlyApiConfigurationName ?: ""
+      implementationConfigurationName = provider.implementationConfigurationName ?: ""
+      runtimeOnlyConfigurationName = provider.runtimeOnlyConfigurationName ?: ""
+      annotationProcessorConfigurationName = provider.annotationProcessorConfigurationName ?: ""
+      kaptConfigurationName = provider.kaptConfigurationName ?: ""
     }
   }
 
@@ -170,6 +180,7 @@ object AndroidModulePropertyCopier {
     return DefaultLibrary().apply {
       this.androidLibraryData = copy(value.androidLibraryData)
       this.artifact = value.artifact
+      this.srcJars = value.srcJars
       this.key = value.key
       this.libraryInfo = copy(value.libraryInfo)
       this.lintJar = value.lintJar

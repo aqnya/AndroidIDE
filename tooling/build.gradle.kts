@@ -42,6 +42,15 @@ plugins {
 
 description = "AndroidIDE tooling, Gradle plugin and shared JVM runtime library"
 
+java {
+  sourceCompatibility = JavaVersion.VERSION_17
+  targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType<KotlinCompile>().configureEach {
+  kotlinOptions.jvmTarget = "17"
+}
+
 val androidStubsConfiguration = configurations.create("androidStubs")
 
 // The Gradle plugin dev plugin exposes gradleApi() through the api configuration.

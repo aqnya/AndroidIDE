@@ -27,6 +27,7 @@ class DefaultTestInfo : TestInfo, Serializable {
   private val serialVersionUID = 1L
   override var additionalRuntimeApks: Collection<File> = emptyList()
   override var animationsDisabled: Boolean = false
+  override var instrumentInPrivateComputeCore: Boolean = false
   override var execution: Execution? = null
   override var instrumentedTestTaskName: String = ""
 }

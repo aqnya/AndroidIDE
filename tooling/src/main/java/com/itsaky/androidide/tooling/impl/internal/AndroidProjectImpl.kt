@@ -28,6 +28,7 @@ import com.android.builder.model.v2.models.AndroidProject
 import com.android.builder.model.v2.models.BasicAndroidProject
 import com.android.builder.model.v2.models.VariantDependencies
 import com.android.builder.model.v2.models.Versions
+import com.itsaky.androidide.builder.model.DefaultJavaCompileOptions
 import com.itsaky.androidide.builder.model.DefaultLibrary
 import com.itsaky.androidide.builder.model.DefaultSourceSetContainer
 import com.itsaky.androidide.builder.model.DefaultViewBindingOptions
@@ -81,9 +82,9 @@ internal class AndroidProjectImpl(
       generatedResourceFolders = generatedResourceFolders,
       generatedSourceFolders = generatedSourceFolders, maxSdkVersion = maxSdkVersion,
       minSdkVersion = minSdkVersion.apiLevel, signingConfigName = signingConfigName,
-      sourceGenTaskName = sourceGenTaskName, assembleTaskName = assembleTaskName,
+      sourceGenTaskName = sourceGenTaskName ?: "", assembleTaskName = assembleTaskName ?: "",
       classJars = classesFolders.filter { it.name.endsWith(".jar") },
-      compileTaskName = compileTaskName,
+      compileTaskName = compileTaskName ?: "",
       targetSdkVersionOverride = targetSdkVersionOverride?.apiLevel ?: -1)
   }
 
@@ -167,7 +168,7 @@ internal class AndroidProjectImpl(
 
       return@supplyAsync AndroidProjectMetadata(gradleMetadata,
         basicAndroidProject.projectType, copy(androidProject.flags),
-        copy(androidProject.javaCompileOptions), viewBindingOptions, androidProject.resourcePrefix,
+        copy(androidProject.javaCompileOptions ?: DefaultJavaCompileOptions()), viewBindingOptions, androidProject.resourcePrefix,
         androidProject.namespace, androidProject.androidTestNamespace,
         androidProject.testFixturesNamespace, getClassesJar())
     }
