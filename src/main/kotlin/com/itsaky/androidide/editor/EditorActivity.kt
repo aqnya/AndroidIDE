@@ -63,24 +63,33 @@ class EditorActivity : AppCompatActivity() {
     findViewById<LinearProgressIndicator>(R.id.progress_indicator).visibility = View.GONE
 
     toolbar = findViewById<MaterialToolbar>(R.id.editor_toolbar)
+    val toolbarColor = resolveColor(android.R.attr.textColorPrimary)
+    toolbar.title = getString(R.string.app_name)
+    toolbar.setTitleTextColor(toolbarColor)
     toolbar.setNavigationIcon(R.drawable.ic_folder)
+    toolbar.navigationIcon?.mutate()?.setTint(toolbarColor)
     toolbar.setNavigationOnClickListener { drawer.openDrawer(GravityCompat.START) }
     toolbar.menu.add(0, MENU_NEW, 0, R.string.new_file).apply {
       setIcon(R.drawable.ic_add)
+      icon?.mutate()?.setTint(toolbarColor)
       setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
     }
     toolbar.menu.add(0, MENU_SAVE, 1, R.string.save).apply {
       setIcon(R.drawable.ic_save)
+      icon?.mutate()?.setTint(toolbarColor)
       setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
     }
     toolbar.menu.add(0, MENU_BUILD, 2, R.string.workspace_build).apply {
       setIcon(R.drawable.ic_run)
+      icon?.mutate()?.setTint(toolbarColor)
       setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
     }
     toolbar.menu.add(0, MENU_LSP, 3, R.string.workspace_lsp).apply {
       setIcon(R.drawable.ic_language_kotlin)
+      icon?.mutate()?.setTint(toolbarColor)
       setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
     }
+    toolbar.menu.findItem(MENU_LSP)?.title = getString(R.string.workspace_lsp)
     toolbar.setOnMenuItemClickListener { item ->
       when (item.itemId) {
         MENU_NEW -> {
@@ -125,10 +134,21 @@ class EditorActivity : AppCompatActivity() {
   private fun openFile(file: File) {
     currentFile = file
     editor.setSource(workspace.read(file))
+    toolbar.title = file.name
     topTabs.removeAllTabs()
     topTabs.addTab(topTabs.newTab().setText(file.name))
     viewContainer.displayedChild = 0
     editorContainer.displayedChild = 0
+  }
+
+  private fun resolveColor(attr: Int): Int {
+    val value = android.util.TypedValue()
+    if (!theme.resolveAttribute(attr, value, true)) return 0xFF000000.toInt()
+    return if (value.resourceId != 0) {
+      androidx.core.content.ContextCompat.getColor(this, value.resourceId)
+    } else {
+      value.data
+    }
   }
 
   private fun refreshSidebar() {
@@ -223,25 +243,65 @@ class EditorActivity : AppCompatActivity() {
 
   private fun runGradle() {
     ensureProotReady {
-      saveCurrentFile(silentIfNone = true)
-      showOutput("$ ./gradlew assembleDebug\n")
-      bottomSheet.setStatus(getString(R.string.workspace_build))
-      activeProcess?.destroy()
-      activeProcess = runCatching {
-        gradleRunner.run(
-          task = "assembleDebug",
-          onOutput = { line -> runOnUiThread { appendOutput("$line\n") } },
-          onExit = { code ->
-            runOnUiThread {
-              appendOutput("\n[exit $code]\n")
-              bottomSheet.setStatus("Build exit: $code")
-            }
-          },
-        )
-      }.getOrElse { error ->
-        appendOutput("${error.message}\n")
-        null
+      if (gradleRunner.isGradleInstalled()) {
+        runGradleTask(clearOutput = true)
+      } else {
+        installGradleThenRun()
       }
+    }
+  }
+
+  private fun installGradleThenRun() {
+    saveCurrentFile(silentIfNone = true)
+    showOutput("${getString(R.string.workspace_installing_gradle)}\n")
+    bottomSheet.setStatus(getString(R.string.workspace_installing_gradle))
+    activeProcess?.destroy()
+    activeProcess = runCatching {
+      gradleRunner.installGradle(
+        onOutput = { line -> runOnUiThread { appendOutput("$line\n") } },
+        onExit = { code ->
+          runOnUiThread {
+            if (code == 0) {
+              appendOutput("\n${getString(R.string.workspace_gradle_installed)}\n")
+              runGradleTask(clearOutput = false)
+            } else {
+              appendOutput("\n${getString(R.string.workspace_gradle_install_failed, code)}\n")
+              bottomSheet.setStatus(getString(R.string.workspace_gradle_install_failed, code))
+            }
+          }
+        },
+      )
+    }.getOrElse { error ->
+      appendOutput("${error.message}\n")
+      null
+    }
+  }
+
+  private fun runGradleTask(clearOutput: Boolean) {
+    saveCurrentFile(silentIfNone = true)
+    val task = "assembleDebug"
+    val command = gradleRunner.commandFor(task).joinToString(" ")
+    if (clearOutput) {
+      showOutput("$ $command\n")
+    } else {
+      appendOutput("\n$ $command\n")
+    }
+    bottomSheet.setStatus(getString(R.string.workspace_build))
+    activeProcess?.destroy()
+    activeProcess = runCatching {
+      gradleRunner.run(
+        task = task,
+        onOutput = { line -> runOnUiThread { appendOutput("$line\n") } },
+        onExit = { code ->
+          runOnUiThread {
+            appendOutput("\n[exit $code]\n")
+            bottomSheet.setStatus("Build exit: $code")
+          }
+        },
+      )
+    }.getOrElse { error ->
+      appendOutput("${error.message}\n")
+      null
     }
   }
 

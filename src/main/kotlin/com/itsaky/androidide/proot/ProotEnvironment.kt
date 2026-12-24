@@ -9,6 +9,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.security.MessageDigest
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
@@ -24,7 +25,8 @@ class ProotEnvironment(private val context: Context) {
   private val tmpDir = File(context.cacheDir, "proot-tmp").apply { mkdirs() }
 
   fun isRootfsReady(): Boolean =
-    File(rootfsDir, "bin/sh").exists() || File(rootfsDir, "usr/bin/env").exists()
+    Files.exists(File(rootfsDir, "bin/sh").toPath(), LinkOption.NOFOLLOW_LINKS) ||
+      Files.exists(File(rootfsDir, "usr/bin/env").toPath(), LinkOption.NOFOLLOW_LINKS)
 
   fun downloadRootfsFromTsinghua(onProgress: (Long, Long) -> Unit = { _, _ -> }): File {
     val archive = File(context.cacheDir, "alpine-minirootfs.tar.gz")
@@ -148,6 +150,54 @@ class ProotEnvironment(private val context: Context) {
         resolv.writeText("nameserver 223.5.5.5\nnameserver 114.114.114.114\n")
       }
     }
+    configureTsinghuaMirror()
+  }
+
+  fun configureTsinghuaMirror() {
+    if (!isRootfsReady()) return
+    val apk = File(rootfsDir, "sbin/apk")
+    val alpineRelease = File(rootfsDir, "etc/alpine-release")
+    if (!alpineRelease.exists() && !Files.exists(apk.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+      return
+    }
+    val repositories = File(rootfsDir, "etc/apk/repositories")
+    repositories.parentFile?.mkdirs()
+    repositories.writeText(
+      """
+      $TUNA_ALPINE_BASE/main
+      $TUNA_ALPINE_BASE/community
+      """.trimIndent() + "\n"
+    )
+  }
+
+  fun isGradleInstalled(): Boolean =
+    isRootfsReady() && (
+      File(rootfsDir, "root/.androidide-gradle-installed").exists() ||
+        Files.exists(
+          File(rootfsDir, "usr/bin/gradle").toPath(),
+          LinkOption.NOFOLLOW_LINKS,
+        ) ||
+        Files.exists(
+          File(rootfsDir, "usr/share/java/gradle/bin/gradle").toPath(),
+          LinkOption.NOFOLLOW_LINKS,
+        )
+      )
+
+  fun installGradle(
+    onOutput: (String) -> Unit = {},
+    onExit: (Int) -> Unit = {},
+  ): Process {
+    configureTsinghuaMirror()
+    return run(
+      command = listOf(
+        "/bin/sh",
+        "-c",
+        "apk update && apk add --no-cache gradle openjdk21-jdk && " +
+          "touch /root/.androidide-gradle-installed",
+      ),
+      onOutput = onOutput,
+      onExit = onExit,
+    )
   }
 
   fun buildCommand(
@@ -228,8 +278,10 @@ class ProotEnvironment(private val context: Context) {
 
   companion object {
     private const val PROOT_BINARY = "libproot.so"
+    private const val TUNA_ALPINE_BASE =
+      "https://mirrors.tuna.tsinghua.edu.cn/alpine/v3.25"
     private const val ROOTFS_URL =
-      "https://mirrors.tuna.tsinghua.edu.cn/alpine/v3.25/releases/aarch64/alpine-minirootfs-3.25.1-aarch64.tar.gz"
+      "$TUNA_ALPINE_BASE/releases/aarch64/alpine-minirootfs-3.25.1-aarch64.tar.gz"
     private const val ROOTFS_SHA256 =
       "ec3045bc27d4fdb0a6f4405f7f8a71058477832225c03f853f062e949d442964"
   }

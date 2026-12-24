@@ -12,4 +12,7 @@
   <string name="workspace_rootfs_downloading">Downloading Alpine rootfs from Tsinghua mirror…</string>
   <string name="workspace_rootfs_download_failed">Rootfs download failed</string>
   <string name="workspace_lsp_unsupported">Open a Kotlin or Java file to start its LSP server</string>
+  <string name="workspace_installing_gradle">Installing Gradle and OpenJDK from Tsinghua mirror…</string>
+  <string name="workspace_gradle_installed">Gradle installed</string>
+  <string name="workspace_gradle_install_failed">Gradle installation failed (exit %1$d)</string>
 </resources>

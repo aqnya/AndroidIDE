@@ -64,7 +64,7 @@
       android:id="@+id/editor_container"
       android:layout_width="match_parent"
       android:layout_height="match_parent"
-      android:layout_marginBottom="@dimen/editor_sheet_peek_height" />
+      android:layout_marginBottom="@dimen/editor_sheet_collapsed_height" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
       android:layout_width="match_parent"
@@ -106,7 +106,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     app:behavior_hideable="false"
-    app:behavior_peekHeight="@dimen/editor_sheet_peek_height"
+    app:behavior_peekHeight="@dimen/editor_sheet_collapsed_height"
     app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior" />
 
   <include

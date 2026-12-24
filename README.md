@@ -32,8 +32,9 @@ A rootfs can also be provided manually at the same path, or packaged at
 
 From the editor toolbar:
 
-- **Build** runs `./gradlew assembleDebug` (or `gradle assembleDebug`) inside
-  PRoot with the workspace mounted at `/workspace`.
+- **Build** first switches Alpine APK repositories to the Tsinghua mirror and
+  installs `gradle` + `openjdk21-jdk` if needed, then runs `gradle assembleDebug`
+  inside PRoot with the workspace mounted at `/workspace`.
 - **LSP** starts `kotlin-language-server` for `.kt`/`.kts` files or `jdtls` for
   `.java` files inside PRoot. These binaries must be installed in the rootfs.
 
