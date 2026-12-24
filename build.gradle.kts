@@ -50,5 +50,4 @@ dependencies {
   implementation(libs.androidx.viewpager)
   implementation(libs.androidx.viewpager2)
   implementation(libs.androidx.legacy.core.ui)
-  testImplementation(libs.junit)
 }
