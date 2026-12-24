@@ -29,6 +29,12 @@ android {
   kotlinOptions {
     jvmTarget = "17"
   }
+
+  packaging {
+    jniLibs {
+      useLegacyPackaging = true
+    }
+  }
 }
 
 dependencies {
@@ -50,4 +56,6 @@ dependencies {
   implementation(libs.androidx.viewpager)
   implementation(libs.androidx.viewpager2)
   implementation(libs.androidx.legacy.core.ui)
+  implementation(libs.commons.compress)
+  implementation(libs.xz)
 }

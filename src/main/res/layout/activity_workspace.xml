@@ -74,4 +74,22 @@
 
   </LinearLayout>
 
+  <ScrollView
+    android:id="@+id/workspace_output_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="140dp"
+    android:background="#111111"
+    android:visibility="gone">
+
+    <TextView
+      android:id="@+id/workspace_output"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:fontFamily="monospace"
+      android:padding="8dp"
+      android:textColor="#DDDDDD"
+      android:textSize="12sp" />
+
+  </ScrollView>
+
 </LinearLayout>

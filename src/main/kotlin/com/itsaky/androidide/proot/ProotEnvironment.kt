@@ -1,0 +1,227 @@
+package com.itsaky.androidide.proot
+
+import android.content.Context
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.file.Files
+import java.security.MessageDigest
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
+import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
+import org.apache.commons.compress.compressors.xz.XZCompressorInputStream
+
+class ProotEnvironment(private val context: Context) {
+
+  val baseDir = File(context.filesDir, "proot")
+  val rootfsDir = File(baseDir, "rootfs")
+  val workspaceDir = File(context.filesDir, "workspace")
+  val prootBinary = File(context.applicationInfo.nativeLibraryDir, PROOT_BINARY)
+  private val nativeLibDir = File(context.applicationInfo.nativeLibraryDir)
+  private val tmpDir = File(context.cacheDir, "proot-tmp").apply { mkdirs() }
+
+  fun isRootfsReady(): Boolean =
+    File(rootfsDir, "bin/sh").exists() || File(rootfsDir, "usr/bin/env").exists()
+
+  fun downloadRootfsFromTsinghua(onProgress: (Long, Long) -> Unit = { _, _ -> }): File {
+    val archive = File(context.cacheDir, "alpine-minirootfs.tar.gz")
+    val connection = (URL(ROOTFS_URL).openConnection() as HttpURLConnection).apply {
+      connectTimeout = 15_000
+      readTimeout = 30_000
+      instanceFollowRedirects = true
+      setRequestProperty("User-Agent", "AndroidIDE")
+    }
+    try {
+      val code = connection.responseCode
+      if (code !in 200..299) {
+        throw IOException("HTTP $code while downloading rootfs")
+      }
+      val total = connection.contentLengthLong
+      var downloaded = 0L
+      connection.inputStream.use { input ->
+        archive.outputStream().use { output ->
+          val buffer = ByteArray(8192)
+          while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            output.write(buffer, 0, read)
+            downloaded += read
+            onProgress(downloaded, total)
+          }
+        }
+      }
+    } finally {
+      connection.disconnect()
+    }
+
+    val digest = MessageDigest.getInstance("SHA-256").digest(archive.readBytes())
+      .joinToString("") { "%02x".format(it) }
+    if (!digest.equals(ROOTFS_SHA256, ignoreCase = true)) {
+      archive.delete()
+      throw IOException("Rootfs checksum mismatch (got $digest)")
+    }
+
+    installRootfs(archive)
+    archive.delete()
+    return rootfsDir
+  }
+
+  fun installRootfsFromAsset(): Boolean {
+    for (name in arrayOf("rootfs.tar.gz", "rootfs.tar.xz")) {
+      try {
+        val archive = File(context.cacheDir, name)
+        context.assets.open("proot/$name").use { input ->
+          archive.outputStream().use { input.copyTo(it) }
+        }
+        installRootfs(archive)
+        archive.delete()
+        return true
+      } catch (_: Exception) {
+        // Try the next supported archive format.
+      }
+    }
+    return false
+  }
+
+  fun installRootfs(archive: File) {
+    val tempDir = File(baseDir, "rootfs.tmp").apply {
+      deleteRecursively()
+      mkdirs()
+    }
+    val raw = FileInputStream(archive)
+    val input: InputStream = when {
+      archive.name.endsWith(".tar.gz") || archive.name.endsWith(".tgz") ->
+        GzipCompressorInputStream(raw)
+      archive.name.endsWith(".tar.xz") -> XZCompressorInputStream(raw)
+      else -> raw
+    }
+
+    try {
+      TarArchiveInputStream(input).use { tar ->
+        while (true) {
+          val entry = tar.nextEntry ?: break
+          val target = File(tempDir, entry.name).canonicalFile
+          if (target != tempDir && !target.path.startsWith("${tempDir.canonicalPath}/")) {
+            throw IllegalArgumentException("Invalid rootfs entry: ${entry.name}")
+          }
+          if (entry.isDirectory) {
+            target.mkdirs()
+          } else if (entry.isSymbolicLink) {
+            target.parentFile?.mkdirs()
+            runCatching {
+              Files.createSymbolicLink(target.toPath(), File(entry.linkName).toPath())
+            }
+          } else {
+            target.parentFile?.mkdirs()
+            FileOutputStream(target).use { output -> tar.copyTo(output) }
+            if (entry.mode and 0b001_001_001 != 0) {
+              target.setExecutable(true, false)
+            }
+          }
+        }
+      }
+    } finally {
+      input.close()
+    }
+
+    rootfsDir.deleteRecursively()
+    if (!tempDir.renameTo(rootfsDir)) {
+      tempDir.copyRecursively(rootfsDir, overwrite = true)
+      tempDir.deleteRecursively()
+    }
+
+    File(rootfsDir, "etc/resolv.conf").let { resolv ->
+      if (!resolv.exists()) {
+        resolv.parentFile?.mkdirs()
+        resolv.writeText("nameserver 223.5.5.5\nnameserver 114.114.114.114\n")
+      }
+    }
+  }
+
+  fun buildCommand(
+    command: List<String>,
+    workDir: String = "/workspace",
+    env: Map<String, String> = emptyMap(),
+  ): List<String> {
+    check(prootBinary.exists()) {
+      "PRoot is not available for this device ABI (${android.os.Build.SUPPORTED_ABIS.joinToString()})"
+    }
+    check(isRootfsReady()) {
+      "PRoot filesystem is not installed at ${rootfsDir.absolutePath}"
+    }
+
+    workspaceDir.mkdirs()
+    tmpDir.mkdirs()
+
+    return buildList {
+      add(prootBinary.absolutePath)
+      add("--kill-on-exit")
+      add("--link2symlink")
+      add("-0")
+      add("-r")
+      add(rootfsDir.absolutePath)
+      add("-b")
+      add("/dev:/dev")
+      add("-b")
+      add("/proc:/proc")
+      add("-b")
+      add("/sys:/sys")
+      add("-b")
+      add("${tmpDir.absolutePath}:/tmp")
+      add("-b")
+      add("${workspaceDir.absolutePath}:/workspace")
+      add("-w")
+      add(workDir)
+      add("/usr/bin/env")
+      add("-i")
+      add("HOME=/root")
+      add("PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin")
+      add("TERM=xterm-256color")
+      add("LANG=C.UTF-8")
+      add("ANDROIDIDE_WORKSPACE=/workspace")
+      for ((key, value) in env) {
+        add("$key=$value")
+      }
+      addAll(command)
+    }
+  }
+
+  fun run(
+    command: List<String>,
+    workDir: String = "/workspace",
+    env: Map<String, String> = emptyMap(),
+    onOutput: (String) -> Unit = {},
+    onExit: (Int) -> Unit = {},
+  ): Process {
+    val processBuilder = ProcessBuilder(buildCommand(command, workDir, env))
+    processBuilder.directory(workspaceDir)
+    processBuilder.redirectErrorStream(true)
+    processBuilder.environment().apply {
+      put("LD_LIBRARY_PATH", nativeLibDir.absolutePath)
+      put("PROOT_TMP_DIR", tmpDir.absolutePath)
+    }
+
+    val process = processBuilder.start()
+    Thread({
+      try {
+        process.inputStream.bufferedReader().useLines { lines ->
+          lines.forEach(onOutput)
+        }
+      } finally {
+        onExit(runCatching { process.waitFor() }.getOrDefault(-1))
+      }
+    }, "proot-process-reader").start()
+    return process
+  }
+
+  companion object {
+    private const val PROOT_BINARY = "libproot.so"
+    private const val ROOTFS_URL =
+      "https://mirrors.tuna.tsinghua.edu.cn/alpine/v3.25/releases/aarch64/alpine-minirootfs-3.25.1-aarch64.tar.gz"
+    private const val ROOTFS_SHA256 =
+      "ec3045bc27d4fdb0a6f4405f7f8a71058477832225c03f853f062e949d442964"
+  }
+}

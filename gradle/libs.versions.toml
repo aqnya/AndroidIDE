@@ -18,6 +18,8 @@ transition = "1.5.0"
 viewpager = "1.0.0"
 viewpager2 = "1.0.0"
 legacyCoreUi = "1.0.0"
+commonsCompress = "1.26.2"
+xz = "1.9"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -38,6 +40,8 @@ androidx-transition = { module = "androidx.transition:transition-ktx", version.r
 androidx-viewpager = { module = "androidx.viewpager:viewpager", version.ref = "viewpager" }
 androidx-viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
 androidx-legacy-core-ui = { module = "androidx.legacy:legacy-support-core-ui", version.ref = "legacyCoreUi" }
+commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commonsCompress" }
+xz = { module = "org.tukaani:xz", version.ref = "xz" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

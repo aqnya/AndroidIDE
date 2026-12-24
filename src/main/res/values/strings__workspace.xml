@@ -3,4 +3,12 @@
   <string name="workspace_files">Files</string>
   <string name="workspace_no_file">No file open</string>
   <string name="workspace_saved">Saved %1$s</string>
+  <string name="workspace_build">Build</string>
+  <string name="workspace_lsp">LSP</string>
+  <string name="workspace_proot_unavailable">PRoot is not available for this device ABI</string>
+  <string name="workspace_rootfs_missing_title">Rootfs not installed</string>
+  <string name="workspace_rootfs_missing_message">Place a Linux root filesystem at:\n%1$s</string>
+  <string name="workspace_rootfs_downloading">Downloading Alpine rootfs from Tsinghua mirror…</string>
+  <string name="workspace_rootfs_download_failed">Rootfs download failed</string>
+  <string name="workspace_lsp_unsupported">Open a Kotlin or Java file to start its LSP server</string>
 </resources>
