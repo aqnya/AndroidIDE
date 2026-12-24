@@ -1,6 +1,8 @@
 package com.itsaky.androidide.proot
 
 import android.content.Context
+import android.system.ErrnoException
+import android.system.Os
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -8,8 +10,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.nio.file.Files
-import java.nio.file.LinkOption
 import java.security.MessageDigest
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
@@ -25,8 +25,8 @@ class ProotEnvironment(private val context: Context) {
   private val tmpDir = File(context.cacheDir, "proot-tmp").apply { mkdirs() }
 
   fun isRootfsReady(): Boolean =
-    Files.exists(File(rootfsDir, "bin/sh").toPath(), LinkOption.NOFOLLOW_LINKS) ||
-      Files.exists(File(rootfsDir, "usr/bin/env").toPath(), LinkOption.NOFOLLOW_LINKS)
+    existsNoFollow(File(rootfsDir, "bin/sh")) &&
+      existsNoFollow(File(rootfsDir, "usr/bin/env"))
 
   fun downloadRootfsFromTsinghua(onProgress: (Long, Long) -> Unit = { _, _ -> }): File {
     val archive = File(context.cacheDir, "alpine-minirootfs.tar.gz")
@@ -115,9 +115,10 @@ class ProotEnvironment(private val context: Context) {
             target.mkdirs()
           } else if (entry.isSymbolicLink) {
             target.parentFile?.mkdirs()
-            runCatching {
-              Files.createSymbolicLink(target.toPath(), File(entry.linkName).toPath())
+            if (existsNoFollow(target)) {
+              target.delete()
             }
+            Os.symlink(entry.linkName, target.absolutePath)
           } else if (entry.isLink) {
             // Hard links are rare in rootfs archives; resolve against extracted files.
             target.parentFile?.mkdirs()
@@ -144,20 +145,42 @@ class ProotEnvironment(private val context: Context) {
       tempDir.deleteRecursively()
     }
 
-    File(rootfsDir, "etc/resolv.conf").let { resolv ->
-      if (!resolv.exists()) {
-        resolv.parentFile?.mkdirs()
-        resolv.writeText("nameserver 223.5.5.5\nnameserver 114.114.114.114\n")
-      }
-    }
+    configureDns()
     configureTsinghuaMirror()
+  }
+
+  private fun existsNoFollow(file: File): Boolean =
+    try {
+      Os.lstat(file.absolutePath)
+      true
+    } catch (_: ErrnoException) {
+      false
+    }
+
+  fun configureDns() {
+    if (!isRootfsReady()) return
+    val resolv = File(rootfsDir, "etc/resolv.conf")
+    if (!resolv.exists() || resolv.readText().isBlank()) {
+      resolv.parentFile?.mkdirs()
+      resolv.writeText(
+        "nameserver 223.5.5.5\n" +
+          "nameserver 119.29.29.29\n" +
+          "nameserver 114.114.114.114\n"
+      )
+    }
+    val hosts = File(rootfsDir, "etc/hosts")
+    if (!hosts.exists() || hosts.readText().isBlank()) {
+      hosts.parentFile?.mkdirs()
+      hosts.writeText("127.0.0.1 localhost\n::1 localhost\n")
+    }
   }
 
   fun configureTsinghuaMirror() {
     if (!isRootfsReady()) return
+    configureDns()
     val apk = File(rootfsDir, "sbin/apk")
     val alpineRelease = File(rootfsDir, "etc/alpine-release")
-    if (!alpineRelease.exists() && !Files.exists(apk.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+    if (!alpineRelease.exists() && !existsNoFollow(apk)) {
       return
     }
     val repositories = File(rootfsDir, "etc/apk/repositories")
@@ -173,14 +196,8 @@ class ProotEnvironment(private val context: Context) {
   fun isGradleInstalled(): Boolean =
     isRootfsReady() && (
       File(rootfsDir, "root/.androidide-gradle-installed").exists() ||
-        Files.exists(
-          File(rootfsDir, "usr/bin/gradle").toPath(),
-          LinkOption.NOFOLLOW_LINKS,
-        ) ||
-        Files.exists(
-          File(rootfsDir, "usr/share/java/gradle/bin/gradle").toPath(),
-          LinkOption.NOFOLLOW_LINKS,
-        )
+        existsNoFollow(File(rootfsDir, "usr/bin/gradle")) ||
+        existsNoFollow(File(rootfsDir, "usr/share/java/gradle/bin/gradle"))
       )
 
   fun installGradle(
@@ -212,6 +229,7 @@ class ProotEnvironment(private val context: Context) {
       "PRoot filesystem is not installed at ${rootfsDir.absolutePath}"
     }
 
+    configureDns()
     workspaceDir.mkdirs()
     tmpDir.mkdirs()
 
