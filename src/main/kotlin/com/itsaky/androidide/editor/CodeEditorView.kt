@@ -16,7 +16,9 @@ class CodeEditorView(context: Context) : AppCompatEditText(context) {
     setTextColor(0xFFD4D4D4.toInt())
     setHintTextColor(0xFF808080.toInt())
     setBackgroundColor(0xFF1E1E1E.toInt())
-    typeface = Typeface.MONOSPACE
+    typeface = runCatching {
+      Typeface.createFromAsset(context.assets, "fonts/jetbrains-mono.ttf")
+    }.getOrDefault(Typeface.MONOSPACE)
     textSize = 14f
     gravity = Gravity.TOP or Gravity.START
     setHorizontallyScrolling(true)
