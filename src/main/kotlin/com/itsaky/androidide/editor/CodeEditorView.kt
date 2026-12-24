@@ -5,10 +5,16 @@ import android.graphics.Typeface
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
+import android.util.AttributeSet
 import android.view.Gravity
+import androidx.appcompat.R
 import androidx.appcompat.widget.AppCompatEditText
 
-class CodeEditorView(context: Context) : AppCompatEditText(context) {
+class CodeEditorView @JvmOverloads constructor(
+  context: Context,
+  attrs: AttributeSet? = null,
+  defStyleAttr: Int = R.attr.editTextStyle,
+) : AppCompatEditText(context, attrs, defStyleAttr) {
 
   private var updating = false
 
