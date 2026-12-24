@@ -28,5 +28,4 @@
   android:background="?attr/colorOutline"
   app:layout_constraintEnd_toEndOf="parent"
   app:layout_constraintStart_toStartOf="parent"
-  app:layout_constraintTop_toTopOf="parent"
-  tools:showIn="@layout/layout_run_tasks_category" />
+  app:layout_constraintTop_toTopOf="parent" />
