@@ -3,43 +3,50 @@ package com.itsaky.androidide.editor
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
-import android.util.TypedValue
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
+import android.widget.FrameLayout
 import android.widget.Toast
+import android.widget.ViewFlipper
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
+import androidx.core.view.GravityCompat
+import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.tabs.TabLayout
 import com.itsaky.androidide.R
+import com.itsaky.androidide.fragments.sidebar.EditorSidebarFragment
 import com.itsaky.androidide.proot.GradleRunner
 import com.itsaky.androidide.proot.LspRunner
 import com.itsaky.androidide.proot.ProotEnvironment
+import com.itsaky.androidide.ui.ContentTranslatingDrawerLayout
+import com.itsaky.androidide.ui.EditorBottomSheet
 import com.itsaky.androidide.workspace.Workspace
 import java.io.File
 
 class EditorActivity : AppCompatActivity() {
 
   private lateinit var workspace: Workspace
-  private lateinit var filesContainer: LinearLayout
   private lateinit var editor: CodeEditorView
-  private lateinit var currentFileLabel: TextView
-  private lateinit var outputScroll: ScrollView
-  private lateinit var output: TextView
+  private lateinit var editorContainer: ViewFlipper
+  private lateinit var viewContainer: ViewFlipper
+  private lateinit var topTabs: TabLayout
+  private lateinit var drawer: ContentTranslatingDrawerLayout
+  private lateinit var bottomSheet: EditorBottomSheet
   private lateinit var proot: ProotEnvironment
   private lateinit var gradleRunner: GradleRunner
   private lateinit var lspRunner: LspRunner
+  private lateinit var toolbar: MaterialToolbar
   private var currentFile: File? = null
   private var activeProcess: Process? = null
   private var downloadingRootfs = false
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setContentView(R.layout.activity_workspace)
+    setContentView(R.layout.activity_editor)
 
     workspace = Workspace(File(filesDir, "workspace"))
     workspace.ensureSample()
@@ -47,17 +54,33 @@ class EditorActivity : AppCompatActivity() {
     gradleRunner = GradleRunner(proot)
     lspRunner = LspRunner(proot)
 
-    filesContainer = findViewById(R.id.workspace_files)
-    editor = findViewById(R.id.workspace_editor)
-    currentFileLabel = findViewById(R.id.workspace_current_file)
-    outputScroll = findViewById(R.id.workspace_output_scroll)
-    output = findViewById(R.id.workspace_output)
+    drawer = findViewById<ContentTranslatingDrawerLayout>(R.id.editor_drawerLayout)
+    bottomSheet = findViewById<EditorBottomSheet>(R.id.bottom_sheet)
+    viewContainer = findViewById<ViewFlipper>(R.id.view_container)
+    editorContainer = findViewById<ViewFlipper>(R.id.editor_container)
+    topTabs = findViewById<AppBarLayout>(R.id.editor_appBarLayout)
+      .findViewById<TabLayout>(R.id.tabs)
+    findViewById<LinearProgressIndicator>(R.id.progress_indicator).visibility = View.GONE
 
-    val toolbar = findViewById<MaterialToolbar>(R.id.workspace_toolbar)
-    toolbar.menu.add(0, MENU_NEW, 0, R.string.new_file)
-    toolbar.menu.add(0, MENU_SAVE, 1, R.string.save)
-    toolbar.menu.add(0, MENU_BUILD, 2, R.string.workspace_build)
-    toolbar.menu.add(0, MENU_LSP, 3, R.string.workspace_lsp)
+    toolbar = findViewById<MaterialToolbar>(R.id.editor_toolbar)
+    toolbar.setNavigationIcon(R.drawable.ic_folder)
+    toolbar.setNavigationOnClickListener { drawer.openDrawer(GravityCompat.START) }
+    toolbar.menu.add(0, MENU_NEW, 0, R.string.new_file).apply {
+      setIcon(R.drawable.ic_add)
+      setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+    }
+    toolbar.menu.add(0, MENU_SAVE, 1, R.string.save).apply {
+      setIcon(R.drawable.ic_save)
+      setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+    }
+    toolbar.menu.add(0, MENU_BUILD, 2, R.string.workspace_build).apply {
+      setIcon(R.drawable.ic_run)
+      setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+    }
+    toolbar.menu.add(0, MENU_LSP, 3, R.string.workspace_lsp).apply {
+      setIcon(R.drawable.ic_language_kotlin)
+      setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+    }
     toolbar.setOnMenuItemClickListener { item ->
       when (item.itemId) {
         MENU_NEW -> {
@@ -80,41 +103,46 @@ class EditorActivity : AppCompatActivity() {
       }
     }
 
-    refreshFiles()
+    editor = CodeEditorView(this).apply {
+      layoutParams = FrameLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.MATCH_PARENT,
+      )
+    }
+    editorContainer.addView(editor)
+
+    refreshSidebar()
     workspace.files().firstOrNull()?.let(::openFile)
   }
 
-  private fun refreshFiles() {
-    filesContainer.removeAllViews()
-    val textColor = resolveColor(android.R.attr.textColorPrimary)
-    for (file in workspace.files()) {
-      filesContainer.addView(
-        TextView(this).apply {
-          text = file.name
-          textSize = 14f
-          setPadding(8, 12, 8, 12)
-          setTextColor(if (file == currentFile) textColor else 0xFF808080.toInt())
-          typeface = if (file == currentFile) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-          setOnClickListener { openFile(file) }
-        },
-        LinearLayout.LayoutParams(
-          ViewGroup.LayoutParams.MATCH_PARENT,
-          ViewGroup.LayoutParams.WRAP_CONTENT,
-        ),
-      )
+  fun openWorkspaceFile(file: File) {
+    openFile(file)
+    if (drawer.isDrawerOpen(GravityCompat.START)) {
+      drawer.closeDrawer(GravityCompat.START)
     }
   }
 
   private fun openFile(file: File) {
     currentFile = file
     editor.setSource(workspace.read(file))
-    currentFileLabel.text = file.name
-    refreshFiles()
+    topTabs.removeAllTabs()
+    topTabs.addTab(topTabs.newTab().setText(file.name))
+    viewContainer.displayedChild = 0
+    editorContainer.displayedChild = 0
   }
 
-  private fun saveCurrentFile() {
-    val file = currentFile ?: run {
-      Toast.makeText(this, R.string.workspace_no_file, Toast.LENGTH_SHORT).show()
+  private fun refreshSidebar() {
+    supportFragmentManager.executePendingTransactions()
+    (supportFragmentManager.findFragmentById(R.id.drawer_sidebar) as? EditorSidebarFragment)
+      ?.refreshFiles()
+  }
+
+  private fun saveCurrentFile(silentIfNone: Boolean = false) {
+    val file = currentFile
+    if (file == null) {
+      if (!silentIfNone) {
+        Toast.makeText(this, R.string.workspace_no_file, Toast.LENGTH_SHORT).show()
+      }
       return
     }
     workspace.write(file, editor.source())
@@ -132,7 +160,7 @@ class EditorActivity : AppCompatActivity() {
       .setPositiveButton(android.R.string.ok) { _, _ ->
         runCatching { workspace.create(input.text.toString().trim(), "// New file\n") }
           .onSuccess {
-            refreshFiles()
+            refreshSidebar()
             openFile(it)
           }
           .onFailure { Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show() }
@@ -195,14 +223,20 @@ class EditorActivity : AppCompatActivity() {
 
   private fun runGradle() {
     ensureProotReady {
-      saveCurrentFile()
+      saveCurrentFile(silentIfNone = true)
       showOutput("$ ./gradlew assembleDebug\n")
+      bottomSheet.setStatus(getString(R.string.workspace_build))
       activeProcess?.destroy()
       activeProcess = runCatching {
         gradleRunner.run(
           task = "assembleDebug",
           onOutput = { line -> runOnUiThread { appendOutput("$line\n") } },
-          onExit = { code -> runOnUiThread { appendOutput("\n[exit $code]\n") } },
+          onExit = { code ->
+            runOnUiThread {
+              appendOutput("\n[exit $code]\n")
+              bottomSheet.setStatus("Build exit: $code")
+            }
+          },
         )
       }.getOrElse { error ->
         appendOutput("${error.message}\n")
@@ -221,15 +255,21 @@ class EditorActivity : AppCompatActivity() {
       }
     }
     ensureProotReady {
-      saveCurrentFile()
+      saveCurrentFile(silentIfNone = true)
       val command = lspRunner.defaultCommand(language)
       showOutput("$ ${command.joinToString(" ")}\n")
+      bottomSheet.setStatus(language)
       activeProcess?.destroy()
       activeProcess = runCatching {
         lspRunner.start(
           language = language,
           onOutput = { line -> runOnUiThread { appendOutput("$line\n") } },
-          onExit = { code -> runOnUiThread { appendOutput("\n[exit $code]\n") } },
+          onExit = { code ->
+            runOnUiThread {
+              appendOutput("\n[exit $code]\n")
+              bottomSheet.setStatus("LSP exit: $code")
+            }
+          },
         )
       }.getOrElse { error ->
         appendOutput("${error.message}\n")
@@ -239,20 +279,13 @@ class EditorActivity : AppCompatActivity() {
   }
 
   private fun showOutput(initial: String) {
-    outputScroll.visibility = View.VISIBLE
-    output.text = ""
-    appendOutput(initial)
+    bottomSheet.expand()
+    bottomSheet.clearOutput()
+    bottomSheet.appendOutput(initial)
   }
 
   private fun appendOutput(text: String) {
-    output.append(text)
-    outputScroll.post { outputScroll.fullScroll(View.FOCUS_DOWN) }
-  }
-
-  private fun resolveColor(attr: Int): Int {
-    val value = TypedValue()
-    if (!theme.resolveAttribute(attr, value, true)) return 0xFF000000.toInt()
-    return if (value.resourceId != 0) ContextCompat.getColor(this, value.resourceId) else value.data
+    bottomSheet.appendOutput(text)
   }
 
   override fun onDestroy() {

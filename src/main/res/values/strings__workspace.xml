@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="workspace_files">Files</string>
+  <string name="workspace_memory_usage">Memory usage</string>
   <string name="workspace_no_file">No file open</string>
   <string name="workspace_saved">Saved %1$s</string>
   <string name="workspace_build">Build</string>

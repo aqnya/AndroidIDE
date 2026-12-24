@@ -91,6 +91,7 @@ class ProotEnvironment(private val context: Context) {
       deleteRecursively()
       mkdirs()
     }
+    val tempRoot = tempDir.canonicalFile
     val raw = FileInputStream(archive)
     val input: InputStream = when {
       archive.name.endsWith(".tar.gz") || archive.name.endsWith(".tgz") ->
@@ -103,8 +104,9 @@ class ProotEnvironment(private val context: Context) {
       TarArchiveInputStream(input).use { tar ->
         while (true) {
           val entry = tar.nextEntry ?: break
-          val target = File(tempDir, entry.name).canonicalFile
-          if (target != tempDir && !target.path.startsWith("${tempDir.canonicalPath}/")) {
+          val entryName = entry.name.trimStart('/')
+          val target = File(tempRoot, entryName).toPath().normalize().toFile()
+          if (target != tempRoot && !target.path.startsWith("${tempRoot.path}/")) {
             throw IllegalArgumentException("Invalid rootfs entry: ${entry.name}")
           }
           if (entry.isDirectory) {
@@ -113,6 +115,13 @@ class ProotEnvironment(private val context: Context) {
             target.parentFile?.mkdirs()
             runCatching {
               Files.createSymbolicLink(target.toPath(), File(entry.linkName).toPath())
+            }
+          } else if (entry.isLink) {
+            // Hard links are rare in rootfs archives; resolve against extracted files.
+            target.parentFile?.mkdirs()
+            val linkTarget = File(tempRoot, entry.linkName).toPath().normalize().toFile()
+            if (linkTarget.exists()) {
+              linkTarget.copyTo(target, overwrite = true)
             }
           } else {
             target.parentFile?.mkdirs()
